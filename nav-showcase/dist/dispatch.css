@@ -23,6 +23,22 @@
 .mission-archive summary {padding:13px 17px;cursor:pointer;font-weight:600}
 .mission-archive .results {border-radius:0}
 #mission-recording {font:inherit;font-size:.85rem;padding:4px 9px;margin:0 0 12px 8px;border-radius:6px}
+.mission-replay-controls {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin:12px 0;
+  padding:11px 15px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#faf8f5;
+}
+.mission-replay-choice {display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;font-size:.88rem}
+.mission-replay-choice label {font-weight:650}
+#mission-replay-choice {max-width:100%;padding:5px 7px;border:1px solid #c8bdb8;border-radius:6px;background:white;color:var(--ink)}
+#mission-replay-instruction {margin:0;color:var(--muted);font-size:.88rem}
+#mission-replay-video {display:block;width:100%;height:100%;object-fit:contain}
 @media (max-width:570px){.mission-form{padding:12px}.mission-compose{flex-wrap:wrap}.mission-compose textarea{flex-basis:100%}#mission-send{margin-left:auto}.mission-footer{align-items:flex-start}.mission-footer button{font-size:.78rem}}
 .mission-live {display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
 .mission-live > * {min-width:0;flex:1 1 420px;margin-block:6px 12px}

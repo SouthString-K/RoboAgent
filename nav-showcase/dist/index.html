@@ -214,12 +214,23 @@
             <div id="room"><div id="room-viewer"></div></div>
             <p class="environment-link"><a id="environment-open" href="./environment/index.html?project=1"><span data-en="Explore the simulation">进入仿真场地漫游</span> <span aria-hidden="true">↗</span></a></p>
             <h3 class="step-title" id="simulation">
-              <span data-en="Step 3. Give G1 a task"
+              <span id="mission-live-title" data-en="Step 3. Give G1 a task"
                 >第三步　给机器人下达任务</span
               >
+              <span id="mission-replay-title" data-en="Step 3. Watch G1 deliver water" hidden>第三步　观看机器人递水</span>
             </h3>
-            <p><span data-en="Name the recipient and their area. G1 looks them up on the scene map, plans a route from the pickup desk and brings them the water.">写下要送给谁、人在什么区域。G1 在场景地图中找到接收者，从取物桌规划路线，到对方面前递水。</span></p>
-            <form class="mission-form" id="mission-form">
+            <p id="mission-live-copy"><span data-en="Name the recipient and their area. G1 looks them up on the scene map, plans a route from the pickup desk and brings them the water.">写下要送给谁、人在什么区域。G1 在场景地图中找到接收者，从取物桌规划路线，到对方面前递水。</span></p>
+            <div class="mission-replay-controls" id="mission-replay-controls" hidden>
+              <div class="mission-replay-choice">
+                <label for="mission-replay-choice" data-en="Choose a replay">选择回放</label>
+                <select id="mission-replay-choice">
+                  <option value="woman" data-en="Woman in the furniture area">家具区的女士</option>
+                  <option value="doctor" data-en="Doctor in the furniture area">家具区的医生</option>
+                </select>
+              </div>
+              <p id="mission-replay-instruction"></p>
+            </div>
+            <form class="mission-form" id="mission-form" hidden>
               <label for="mission-input" data-en="What should G1 do?">让 G1 做什么？</label>
               <div class="mission-compose"><textarea rows="2" maxlength="500" required id="mission-input" aria-describedby="mission-message"></textarea>
                 <button type="submit" id="mission-send" data-en="Run task">运行任务</button></div>
@@ -230,9 +241,9 @@
             </form>
             <div class="mission-live"><div id="mission-map" hidden></div>
             <section id="mission-output" class="mission-output" hidden>
-              <header><h4 data-en="Live simulation">实时仿真</h4><span id="mission-state" role="status"></span></header>
+              <header><h4><span id="mission-live-heading" data-en="Live simulation">实时仿真</span><span id="mission-replay-heading" data-en="Verified task replay" hidden>已验证任务回放</span></h4><span id="mission-state" role="status"></span></header>
               <ol id="mission-plan" hidden aria-label="Task plan"></ol>
-              <div id="mission-screen"><img id="mission-frame" alt="MuJoCo" hidden><p id="mission-warm"></p></div>
+              <div id="mission-screen"><img id="mission-frame" alt="MuJoCo" hidden><video id="mission-replay-video" controls playsinline preload="metadata" hidden></video><p id="mission-warm"></p></div>
               <div class="mission-footer"><div><strong id="mission-target"></strong><p id="mission-detail"></p></div>
                 <button type="button" id="mission-stop" data-en="Stop run">停止本次任务</button></div>
             </section>
