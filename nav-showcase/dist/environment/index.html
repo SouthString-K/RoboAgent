@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#8a2026" />
+    <title>仿真场地 · RoboAgent</title>
+    <link rel="stylesheet" href="./environment.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="headings">
+          <span>RoboAgent</span>
+          <h1 data-en="Simulation environment">仿真场地</h1>
+        </div>
+        <div class="page-tools">
+          <a
+            hidden
+            id="project-back"
+            href="../index.html#room"
+            data-en="Project page"
+            >返回项目页</a
+          ><button id="lang" type="button" aria-label="Switch language">
+            EN
+          </button>
+        </div>
+      </header>
+      <div class="tools">
+        <label
+          ><span data-en="Viewpoint">机位</span
+          ><select id="station"></select
+        ></label>
+      </div>
+      <figure>
+        <canvas
+          tabindex="0"
+          aria-label="3D 环境 / Interactive 3D environment"
+        ></canvas
+        ><video
+          hidden
+          muted
+          playsinline
+          controls
+          loop
+          preload="none"
+          src="./simulation-tour.mp4"
+        ></video>
+        <div id="status" role="status" data-en="Loading the environment…">
+          正在载入环境…
+        </div>
+      </figure>
+      <div class="bottom">
+        <div class="transport">
+          <button id="tour" data-en="Play tour">播放导览</button
+          ><button id="reset" data-en="Reset view">复位</button
+          ><button id="minus" aria-label="Zoom out / 缩小">−</button
+          ><button id="plus" aria-label="Zoom in / 放大">＋</button>
+        </div>
+
+      </div>
+      <p class="caption" id="caption"></p>
+      <p
+        class="help"
+        data-en="Drag to orbit. Right-drag to pan. Scroll to zoom. Use the arrow keys to turn and WASD to move."
+      >
+        拖动旋转，右键拖动平移，滚轮缩放。方向键转动视角，WASD 移动。
+      </p>
+    </main>
+    <script src="./stations.js"></script>
+    <script src="./base-model.js"></script>
+    <script src="./environment-base.js"></script>
+    <script src="./environment.js"></script>
+  </body>
+</html>

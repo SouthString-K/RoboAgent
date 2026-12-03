@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#101111" name="theme-color" />
+    <meta
+      content="在人形机器人的实测场景中，查看语义地图、对照实景与仿真，回放 G1 的导航、抓取与递交。"
+      name="description"
+    />
+    <title>RoboAgent：面向多阶段任务的机器人协同调度系统</title>
+    <link href="./assets/mark.svg" rel="icon" type="image/svg+xml" />
+    <link href="./site.css" rel="stylesheet" />
+    <link href="./sim.css" rel="stylesheet" />
+    <link href="./dispatch.css" rel="stylesheet" />
+    <link href="./mission-map.css" rel="stylesheet" />
+    <link href="./room.css" rel="stylesheet" />
+    <link href="./semantic-target.css" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="skip" href="#tasks"
+      ><span data-en="Skip to the demonstrations">跳至任务演示</span></a
+    >
+    <header class="mast">
+      <a href="#top" class="wordmark" aria-label="RoboAgent"
+        ><strong>RoboAgent</strong></a
+      >
+      <div class="mast-tools">
+        <a class="pill" href="#architecture"
+          ><span data-en="Method">系统方法</span></a
+        ><button class="pill" type="button" id="code-open">
+          <span data-en="Code">代码节选</span>
+        </button>
+        <div aria-label="Language / 语言" class="language" role="group">
+          <button
+            aria-pressed="true"
+            data-lang="zh-CN"
+            lang="zh-CN"
+            type="button"
+          >
+            中文
+          </button>
+          <button aria-pressed="false" data-lang="en" lang="en" type="button">
+            EN
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="top">
+      <header class="paper-title">
+        <h1><b>RoboAgent</b><span data-en=": Multi-stage Coordination and Scheduling Robot System">：面向多阶段任务的机器人协同调度系统</span></h1>
+        <p class="parallel-title" lang="en">RoboAgent: Multi-stage Coordination and Scheduling Robot System</p>
+        <p class="parallel-title" lang="zh-CN">RoboAgent：面向多阶段任务的机器人协同调度系统</p>
+      </header>
+      <figure class="teaser wide">
+        <img class="hero-still" src="./assets/paper/teaser.webp" width="1152" height="648" fetchpriority="high" alt="G1" />
+      </figure>
+      <div class="wide intro-context">
+        <div class="lead">
+          <p>
+            <span
+              data-en="A bottle delivery requires two useful poses. At the desk, the bottle must be within reach. At the sofa, the recipient must be able to support it."
+              >从办公室取一瓶水，递给坐在沙发上的人。对 G1
+              来说，这条指令至少包含两个站位：一个让手够得到瓶子，另一个让对方接得稳。</span
+            >
+          </p>
+          <p>
+            <span
+              data-en="RoboAgent connects a semantic map, navigation and manipulation through a shared task planner. It locates the object and recipient, then selects a stance within arm’s reach."
+              >RoboAgent
+              将场地语义地图、导航和近距离操作接到同一套任务规划器上。机器人先找到物体和接收者，再根据手臂可达范围选择落脚点。</span
+            >
+          </p>
+        </div>
+        <div class="context-fig">
+          <div class="context-top">
+            <span data-en="From observation to stance"
+              >从场景观测到操作站位</span
+            >
+          </div>
+          <div class="context-images">
+            <figure>
+              <img
+                loading="lazy"
+                src="./assets/room/furniture-real.webp"
+                alt=""
+              />
+              <figcaption>
+                <span data-en="RGB-D observation">RGB-D 观测</span>
+              </figcaption>
+            </figure>
+            <figure id="semantic-target" class="semantic-target-tile">
+              <button type="button" data-semantic-target-open class="semantic-target-thumb" aria-haspopup="dialog" aria-label="打开实测语义地图" data-aria-en="Explore the captured semantic map">
+                <img loading="lazy" src="./assets/semantic-target/thumb.webp" alt="" width="720" height="450" />
+                <span class="semantic-target-thumb-icon" aria-hidden="true">↗</span>
+              </button>
+              <figcaption>
+                <span data-en="Measured semantic map">实测语义地图</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div class="context-flow">
+            <button type="button" data-semantic-target-open class="semantic-target-step" aria-haspopup="dialog"><span data-en="Semantic target">语义目标</span></button><i>→</i
+            ><span data-en="Reachable stance">可达站位</span><i>→</i
+            ><button type="button" id="context-skill-open" aria-haspopup="dialog" aria-controls="skill-execution-dialog">
+              <span data-en="Skill execution">技能执行</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="article-layout">
+        <aside class="chapter-side">
+          <nav id="site-nav" aria-label="章节" data-aria-en="Chapters">
+            <a href="#tasks"
+              ><small>01</small
+              ><span data-en="Long-horizon loco-manipulation"
+                >跨区导航与移动操作</span
+              ></a
+            ><a href="#how"
+              ><small>02</small><span data-en="How to deploy">系统部署</span></a
+            ><a href="#method"
+              ><small>03</small
+              ><span data-en="Our implementation">系统实现</span></a
+            >
+          </nav>
+        </aside>
+        <div class="article">
+          <section class="chapter" id="tasks">
+            <div class="chapter-head">
+              <span class="chapter-no">01</span>
+              <h2>
+                <span data-en="Long-horizon loco-manipulation"
+                  >跨区导航与移动操作</span
+                >
+              </h2>
+            </div>
+            <article class="task-card">
+              <h3 class="step-title"><span data-en="Seated handover">给坐姿医生递水</span></h3>
+              <video
+                aria-label="Water for the seated doctor"
+                controls
+                playsinline
+                preload="none"
+                poster="./assets/sim/three-quarter.webp"
+                src="./assets/sim/three-quarter.mp4"
+              ></video>
+              <div class="task-text">
+                <blockquote>
+                  <span
+                    data-en="Bring the blue-cap bottle from the office desk to the doctor seated on the sofa."
+                    >把大办公区桌上的蓝盖水瓶，拿给坐在沙发上穿白大褂的医生。</span
+                  >
+                </blockquote>
+                <p>
+                  <span
+                    data-en="G1 carries the bottle in its right hand. At the sofa, it waits for the recipient to support the bottle before opening its fingers."
+                    >右手抓稳瓶身后，G1
+                    持瓶走到家具区。交接结束时，机器人松开手指，瓶子由接收者托住。</span
+                  >
+                </p>
+              </div>
+            </article>
+          </section>
+          <section class="chapter" id="how">
+            <div class="chapter-head">
+              <span class="chapter-no">02</span>
+              <h2><span data-en="How to deploy">系统部署</span></h2>
+            </div>
+            <h3 class="step-title" id="explore">
+              <span data-en="Step 1. Explore the site">第一步　采集场地</span>
+            </h3>
+            <p>
+              <span
+                data-en="Record RGB-D frames, camera intrinsics and camera poses across the office and furniture areas. Colour captures appearance. Depth locates the observed surfaces."
+                >沿办公区和家具区采集 RGB-D
+                图像，记录每帧的相机内参和位姿。彩色帧保留桌椅的外观，深度帧给出可用于重建的表面位置。</span
+              >
+            </p>
+            <div class="explore-bar">
+              <div class="explore-caption">
+                <span>D455</span
+                ><span data-en="West office · Recorded sequence"
+                  >西侧办公区 · 原始采集序列</span
+                >
+              </div>
+              <div class="exp-modes" role="group" aria-label="RGB / Depth">
+                <button type="button" data-exp="rgb" aria-pressed="true">
+                  RGB</button
+                ><button type="button" data-exp="depth" aria-pressed="false">
+                  <span data-en="Depth">深度</span>
+                </button>
+              </div>
+            </div>
+            <div class="explore-video">
+              <video
+                id="exploration-player"
+                aria-label="D455 RGB-D exploration"
+                controls
+                playsinline
+                preload="none"
+                poster="./assets/scan/exploration-rgb.webp"
+                src="./assets/scan/exploration-rgb.mp4"
+              ></video>
+            </div>
+            <h3 class="step-title" id="real2sim">
+              <span data-en="Step 2. Real2Sim">第二步　从实景到仿真</span>
+            </h3>
+            <p>
+              <span
+                data-en="Explore the simulated pickup desk, corridor and handover sofa. Select a matched camera to compare the model with a D455 capture."
+                >在仿真场地中查看取物桌、通道和交接区沙发。切换同位姿相机，可将模型与 D455 实拍画面对照。</span
+              >
+            </p>
+            <div id="room"><div id="room-viewer"></div></div>
+            <p class="environment-link"><a id="environment-open" href="./environment/index.html?project=1"><span data-en="Explore the simulation">进入仿真场地漫游</span> <span aria-hidden="true">↗</span></a></p>
+            <h3 class="step-title" id="simulation">
+              <span data-en="Step 3. Give G1 a task"
+                >第三步　给机器人下达任务</span
+              >
+            </h3>
+            <p><span data-en="Name the recipient and their area. G1 looks them up on the scene map, plans a route from the pickup desk and brings them the water.">写下要送给谁、人在什么区域。G1 在场景地图中找到接收者，从取物桌规划路线，到对方面前递水。</span></p>
+            <form class="mission-form" id="mission-form">
+              <label for="mission-input" data-en="What should G1 do?">让 G1 做什么？</label>
+              <div class="mission-compose"><textarea rows="2" maxlength="500" required id="mission-input" aria-describedby="mission-message"></textarea>
+                <button type="submit" id="mission-send" data-en="Run task">运行任务</button></div>
+              <div class="mission-examples"><span data-en="Try">试一试</span>
+                <button type="button" data-example="woman" data-en="Woman in the furniture area">家具区的女士</button>
+                <button type="button" data-example="doctor" data-en="Doctor by the sofa">沙发旁的医生</button></div>
+              <p id="mission-message" role="status"></p>
+            </form>
+            <div class="mission-live"><div id="mission-map" hidden></div>
+            <section id="mission-output" class="mission-output" hidden>
+              <header><h4 data-en="Live simulation">实时仿真</h4><span id="mission-state" role="status"></span></header>
+              <ol id="mission-plan" hidden aria-label="Task plan"></ol>
+              <div id="mission-screen"><img id="mission-frame" alt="MuJoCo" hidden><p id="mission-warm"></p></div>
+              <div class="mission-footer"><div><strong id="mission-target"></strong><p id="mission-detail"></p></div>
+                <button type="button" id="mission-stop" data-en="Stop run">停止本次任务</button></div>
+            </section>
+            </div>
+            <details class="mission-archive" id="mission-archive"><summary data-en="Recorded runs · Water delivery and recycling">仿真录像 · 递水与柱旁投放</summary>
+              <div class="results" id="recorded-evidence">
+                <label for="mission-recording" data-en="Recorded run">选择录像</label>
+                <select id="mission-recording"><option value="disposal" data-en="Pillar-side disposal">柱旁投放</option><option value="handover" data-en="Seated handover">坐姿递水</option></select>
+                <div id="sim-viewer"></div>
+              </div>
+            </details>
+          </section>
+          <section class="chapter" id="method">
+            <div class="chapter-head">
+              <span class="chapter-no">03</span>
+              <h2><span data-en="Our implementation">系统实现</span></h2>
+            </div>
+            <details class="skills">
+              <summary>
+                <span
+                  ><b
+                    ><span data-en="Expandable skill library"
+                      >可展开的技能库</span
+                    ></b
+                  ><small
+                    ><span data-en="Navigation, grasping and handover"
+                      >导航、抓取与交接</span
+                    ></small
+                  ></span
+                ><i></i>
+              </summary>
+              <div class="skill-grid">
+                <figure>
+                  <video
+                    aria-label="Navigate"
+                    controls
+                    playsinline
+                    preload="none"
+                    poster="./assets/paper/navigate.webp"
+                    src="./assets/paper/navigate.mp4"
+                  ></video>
+                  <figcaption>
+                    <small
+                      ><span data-en="Simulation · MuJoCo"
+                        >仿真 · MuJoCo</span
+                      ></small
+                    >
+                    <h4><span data-en="Navigate">导航</span></h4>
+                    <p>
+                      <span
+                        data-en="Follow a semantic waypoint through the corridor."
+                        >根据语义路点穿过通道。</span
+                      >
+                    </p>
+                  </figcaption>
+                </figure>
+                <figure>
+                  <video
+                    aria-label="Grasp"
+                    controls
+                    playsinline
+                    preload="none"
+                    poster="./assets/paper/grasp.webp"
+                    src="./assets/paper/grasp.mp4"
+                  ></video>
+                  <figcaption>
+                    <small
+                      ><span data-en="Simulation · MuJoCo"
+                        >仿真 · MuJoCo</span
+                      ></small
+                    >
+                    <h4><span data-en="Grasp">桌面抓取</span></h4>
+                    <p>
+                      <span
+                        data-en="Align, close the fingers and lift the bottle."
+                        >调整站位后伸手，合指并提起水瓶。</span
+                      >
+                    </p>
+                  </figcaption>
+                </figure>
+                <figure>
+                  <video
+                    aria-label="Hand over"
+                    controls
+                    playsinline
+                    preload="none"
+                    poster="./assets/paper/handover.webp"
+                    src="./assets/paper/handover.mp4"
+                  ></video>
+                  <figcaption>
+                    <small
+                      ><span data-en="Simulation · MuJoCo"
+                        >仿真 · MuJoCo</span
+                      ></small
+                    >
+                    <h4><span data-en="Hand over">坐姿交接</span></h4>
+                    <p>
+                      <span
+                        data-en="Release once the recipient supports the bottle."
+                        >接收者托住瓶身后松手。</span
+                      >
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </details>
+            <h3 class="step-title" id="architecture">
+              <span data-en="System architecture">系统架构</span>
+            </h3>
+            <p>
+              <span
+                data-en="The upper Agent resolves the instruction into a skill sequence. Harness checks each dispatch against the blackboard. Perception and stance planning turn object and recipient constraints into navigation goals. Skills return evidence before the scheduler advances."
+                >上层 Agent 将指令转成技能序列，Harness 根据黑板状态派发。中层把物体可达性、接收者姿态和避人约束转成导航目标。技能返回观测证据后，调度器决定继续、重试或上报。</span
+              >
+            </p>
+            <div class="architecture-board">
+              <div class="arch-strip">
+                <span data-en="Task planner">任务规划器</span
+                ><code>fetch_deliver</code>
+              </div>
+              <div
+                class="arch-tabs"
+                role="group"
+                aria-label="技能记录 / Skill records"
+              >
+                <button type="button" data-arch="0" aria-pressed="true">
+                  <span data-en="Navigate">导航</span></button
+                ><button type="button" data-arch="1" aria-pressed="false">
+                  <span data-en="Grasp">抓取</span></button
+                ><button type="button" data-arch="2" aria-pressed="false">
+                  <span data-en="Hand over">递交</span>
+                </button>
+              </div>
+              <div class="arch-steps">
+                <div>
+                  <figure>
+                    <img
+                      loading="lazy"
+                      id="arch-eye"
+                      src="./assets/paper/arch-rgb-0.webp"
+                      alt=""
+                    />
+                    <figcaption>
+                      <span data-en="Observation">场景观测</span>
+                    </figcaption>
+                  </figure>
+                  <small
+                    ><span data-en="Current onboard RGB"
+                      >当前机载 RGB</span
+                    ></small
+                  >
+                </div>
+                <div>
+                  <figure>
+                    <img
+                      loading="lazy"
+                      src="./assets/room/top-cloud.webp"
+                      alt=""
+                    />
+                    <figcaption>
+                      <span data-en="Spatial memory">空间记忆</span>
+                    </figcaption>
+                  </figure>
+                  <small
+                    ><span data-en="Objects, areas and waypoints"
+                      >物体、区域与路点</span
+                    ></small
+                  >
+                </div>
+                <div>
+                  <figure>
+                    <img
+                      loading="lazy"
+                      id="arch-action"
+                      src="./assets/paper/arch-action-0.webp"
+                      alt=""
+                    />
+                    <video id="arch-skill-video" controls playsinline preload="none" hidden></video>
+                    <figcaption>
+                      <span data-en="Skill execution">技能执行</span>
+                    </figcaption>
+                  </figure>
+                  <small id="arch-skill-context">导航仿真</small>
+                </div>
+              </div>
+              <div class="arch-return">
+                ↳ <code id="arch-result">NAV_ARRIVED</code
+                ><span
+                  ><span id="arch-evidence" aria-live="polite"></span
+                ></span>
+              </div>
+            </div>
+            <h4 class="subhead" id="map">
+              <span data-en="Inspect the semantic map">查询场地语义地图</span>
+            </h4>
+            <p>
+              <span
+                data-en="Choose an object or select its footprint on the navigation grid. Dimensions and anchors come from the site model."
+                >选择区域和物体，或点选栅格上的物体轮廓，查看它在场地中的位置。尺寸与锚点均来自场地模型。</span
+              >
+            </p>
+            <div class="map-panel">
+              <div class="map-view">
+                <div class="map-top">
+                  <span data-en="Occupancy grid">导航占据栅格</span
+                  ><span>5 cm / px</span>
+                </div>
+                <div class="map-plot" id="plot">
+                  <img alt="" loading="lazy" src="./assets/map/occupancy.png" />
+                  <div id="region-box"></div>
+                  <div id="object-box"></div>
+                  <div id="map-marker"></div>
+                </div>
+                <div class="map-foot">
+                  <span class="scale-mark">5 m</span
+                  ><span data-en="Top view · Site frame"
+                    >俯视 · 场地坐标系</span
+                  >
+                </div>
+              </div>
+              <div class="map-side">
+                <label data-en="Area" for="region">场地区域</label
+                ><select id="region"></select>
+                <label data-en="Object" for="instance">场景物体</label
+                ><select id="instance"></select>
+                <div aria-live="polite" class="map-detail">
+                  <span id="object-id"></span>
+                  <h3 id="object-name"></h3>
+                  <dl>
+                    <div>
+                      <dt data-en="Anchor (X, Y)">锚点 (X, Y)</dt>
+                      <dd id="object-xy"></dd>
+                    </div>
+                    <div>
+                      <dt data-en="Size (X × Y × Z)">尺寸 (X × Y × Z)</dt>
+                      <dd id="object-size"></dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+            <h3 class="step-title" id="faq">
+              <span data-en="FAQ">常见问题</span>
+            </h3>
+            <details class="faq">
+              <summary>
+                <span data-en="Where do the room textures come from?"
+                  >房间里的纹理从哪里来？</span
+                >
+              </summary>
+              <div class="source-triptych">
+                <figure>
+                  <img
+                    loading="lazy"
+                    src="./assets/room/office-sim.webp"
+                    alt=""
+                  />
+                  <figcaption>
+                    <span data-en="Simulation geometry">仿真几何</span>
+                  </figcaption>
+                </figure>
+                <figure>
+                  <img
+                    loading="lazy"
+                    src="./assets/room/office-scan.webp"
+                    alt=""
+                  />
+                  <figcaption>
+                    <span data-en="Neighbouring-frame reconstruction"
+                      >相邻帧重建</span
+                    >
+                  </figcaption>
+                </figure>
+                <figure>
+                  <img
+                    loading="lazy"
+                    src="./assets/room/office-real.webp"
+                    alt=""
+                  />
+                  <figcaption>
+                    <span data-en="Held-out RGB frame">留出的实拍帧</span>
+                  </figcaption>
+                </figure>
+              </div>
+              <p>
+                <span
+                  data-en="Left, model geometry and simulation materials. Centre, colour reprojected from neighbouring RGB-D frames into the same camera view, with model geometry filling gaps. Right, the comparison frame. Its colour and depth were held out of the reconstruction."
+                  >左图使用场地几何和仿真材质。中图把相邻帧的颜色沿深度投影到这台相机的视野；未覆盖处由场景模型补全。右图是对照用的原始帧，重建时没有使用这张图的颜色或深度。</span
+                >
+              </p>
+            </details>
+            <details class="faq">
+              <summary>
+                <span data-en="How are the real and simulated views aligned?"
+                  >如何对齐实景和仿真？</span
+                >
+              </summary>
+              <p>
+                <span
+                  data-en="The viewer transforms the recorded camera pose into the site frame and renders with the recorded intrinsics. Geometry simplification, occlusion and unobserved surfaces remain visible."
+                  >把相机位姿变换到场地坐标系，使用采集时的内参渲染同一视野。配准确定观察位置；对照图里依然可见几何简化、遮挡和采集盲区。</span
+                >
+              </p>
+            </details>
+            <details class="faq">
+              <summary>
+                <span data-en="Why does the navigation goal depend on the task?"
+                  >为什么导航终点会随任务改变？</span
+                >
+              </summary>
+              <p>
+                <span
+                  data-en="At pickup, the target must lie within grasping reach. At handover, the recipient’s posture and nearby people also constrain the goal position and heading."
+                  >取物时，机器人要让目标落入手臂可达范围；递送时，还要考虑接收者的姿态和附近人员。规划器据此给出不同的目标位置与朝向。</span
+                >
+              </p>
+            </details>
+            <details class="faq">
+              <summary>
+                <span data-en="What happens when a skill fails?"
+                  >技能失败后如何处理？</span
+                >
+              </summary>
+              <p>
+                <span
+                  data-en="The skill returns a reason such as a lost target, blocked stance or missing route. The executor can observe again, change stance or replan, and writes the outcome to the task record."
+                  >技能返回结果码，例如目标丢失、站位被遮挡或导航无可行路径。执行器按阶段选择重新观察、换站位或重新规划，并将结果写回任务记录。</span
+                >
+              </p>
+            </details>
+            <details class="faq">
+              <summary>
+                <span data-en="Which views come from hardware?"
+                  >哪些画面来自硬件？</span
+                >
+              </summary>
+              <p>
+                <span
+                  data-en="The site RGB captures and measured point cloud come from hardware. Office delivery is a MuJoCo run replayed from recorded robot states."
+                  >场地彩色图像与实测点云来自硬件。办公室递送来自 MuJoCo
+                  仿真；回放使用保存的机器人状态。</span
+                >
+              </p>
+            </details>
+            <h3 class="step-title" id="limits">
+              <span data-en="Scope and limitations">适用范围与局限</span>
+            </h3>
+            <p>
+              <span
+                data-en="The handover and disposal runs use the same office scene. The reconstruction preserves the main navigation and approach geometry. Unobserved surfaces, small objects and moving people are only partially captured."
+                >递水和投放演示使用同一办公场地。重建保留了导航和接近物体所需的主要结构；未观测到的表面、细小物件和活动人员，无法从静态场景中完整恢复。</span
+              >
+            </p>
+          </section>
+          <section class="chapter closing" id="archive">
+            <h2><span data-en="Credits and materials">素材与致谢</span></h2>
+            <p>
+              <span
+                data-en="The site uses project RGB-D captures, the registered point cloud, scene annotations and MuJoCo run records. The page structure follows HomeBody and the replay interface follows HALO."
+                >本页使用项目自采的 RGB-D 画面、场地点云、语义对象表和 MuJoCo
+                运行记录。页面编排参考 HomeBody，仿真回放界面参考 HALO。</span
+              >
+            </p>
+            <div class="resources">
+              <a href="./assets/archive/office-handover.mp4" download
+                ><span data-en="Download the walkthrough">下载递水讲解</span></a
+              >
+            </div>
+            <details class="faq">
+              <summary><span data-en="References">参考项目</span></summary>
+              <p>
+                <a href="https://tml.stanford.edu/homebody/"
+                  >HomeBody · The Movement Lab</a
+                ><br /><a href="https://apple-aiml-research.github.io/ml-halo/"
+                  >HALO · Apple Machine Learning Research</a
+                >
+              </p>
+            </details>
+            <details class="faq">
+              <summary>
+                <span data-en="Cite this demonstration">引用本演示</span>
+              </summary>
+              <p>
+                RoboAgent: <i>Multi-stage Coordination and Scheduling Robot System.</i>
+                Interactive project demonstration, 2026.
+              </p>
+              <button type="button" class="pill" id="copy-citation">
+                <span data-en="Copy citation">复制引用</span></button
+              ><span id="copy-status" role="status"></span>
+            </details>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <b>RoboAgent</b
+      ><a href="#top"><span data-en="Back to top">回到顶部</span></a>
+    </footer>
+    <dialog id="skill-execution-dialog" aria-labelledby="skill-execution-title">
+      <form method="dialog">
+        <button class="pill"><span data-en="Close">关闭</span></button>
+      </form>
+      <h2 id="skill-execution-title"><span data-en="VLA grasp and handover">VLA 抓取与递交</span></h2>
+      <div class="arch-tabs skill-execution-tabs" role="group" aria-label="VLA 演示" data-aria-en="VLA demonstrations">
+        <button type="button" data-skill-choice="1" aria-controls="skill-execution-video" aria-pressed="true"><span data-en="Grasp">抓取</span></button>
+        <button type="button" data-skill-choice="2" aria-controls="skill-execution-video" aria-pressed="false"><span data-en="Hand over">递交</span></button>
+      </div>
+      <video id="skill-execution-video" controls playsinline preload="none" aria-describedby="skill-execution-note"></video>
+      <p id="skill-execution-note" aria-live="polite"></p>
+    </dialog>
+    <dialog id="code-dialog">
+      <form method="dialog">
+        <button class="pill"><span data-en="Close">关闭</span></button>
+      </form>
+      <h2><span data-en="Shared skill interface">统一技能接口</span></h2>
+      <small>Agent_system/harness_core/skill_interface.py</small>
+      <pre><code>@dataclass
+class SkillResult:
+    status: SkillStatus
+    code: str = &quot;OK&quot;
+    evidence: dict[str, Any] = field(default_factory=dict)
+    nav_goal: NavGoal | None = None
+
+class BaseSkill(ABC):
+    &quot;&quot;&quot;Abstract base skill with deterministic pre_check -&gt; execute -&gt; post_check lifecycle.&quot;&quot;&quot;
+
+    name: str = &quot;&quot;
+
+    def pre_check(self, bb: Blackboard, args: dict[str, Any]) -&gt; SkillResult:
+        return SkillResult(status=&quot;OK&quot;, code=&quot;PRECHECK_OK&quot;)
+
+    @abstractmethod
+    def execute(self, bb: Blackboard, args: dict[str, Any]) -&gt; SkillResult:
+        raise NotImplementedError
+
+    def post_check(self, bb: Blackboard, args: dict[str, Any], exec_result: SkillResult) -&gt; SkillResult:
+        if not exec_result.ok:
+            return exec_result
+        return SkillResult(
+            status=&quot;OK&quot;,
+            code=&quot;POSTCHECK_OK&quot;,
+            evidence=dict(exec_result.evidence),
+            nav_goal=exec_result.nav_goal,
+        )</code></pre>
+    </dialog>
+    <dialog id="semantic-target-dialog" aria-labelledby="semantic-target-title">
+      <div class="semantic-target-head">
+        <div>
+          <h2 id="semantic-target-title"><span data-en="Semantic target">语义目标</span></h2>
+          <p><span data-en="Handover area · Measured RGB-D map">交接区 · 实测 RGB-D 地图</span></p>
+        </div>
+        <form method="dialog"><button type="submit" class="semantic-target-close" aria-label="关闭" data-aria-en="Close">×</button></form>
+      </div>
+      <div class="semantic-target-modes" role="group" aria-label="地图视图" data-aria-en="Map view">
+        <button type="button" data-semantic-mode="instances" aria-pressed="true"><span data-en="Semantic instances">语义实例</span></button>
+        <button type="button" data-semantic-mode="observed" aria-pressed="false"><span data-en="Captured colors">实测颜色</span></button>
+        <button type="button" data-semantic-mode="recording" aria-pressed="false"><span data-en="Original map video">地图原始视频</span></button>
+      </div>
+      <div class="semantic-target-visual">
+        <img class="semantic-target-image" alt="家具交接区的实测语义点云" width="1440" height="900" />
+        <span class="semantic-target-marker" aria-hidden="true"><span></span><b></b></span>
+        <video class="semantic-target-video" controls playsinline preload="none" hidden aria-label="室内语义地图原始视频" data-aria-en="Original indoor semantic mapping video"></video>
+      </div>
+      <div class="semantic-target-details">
+        <div class="semantic-target-objects" role="group" aria-label="语义实例" data-aria-en="Semantic objects">
+          <button type="button" data-semantic-object="sofa" aria-pressed="true"><i aria-hidden="true"></i><span data-en="Sofa">沙发</span></button>
+          <button type="button" data-semantic-object="coffee-table" aria-pressed="false"><i aria-hidden="true"></i><span data-en="Coffee table">茶几</span></button>
+          <button type="button" data-semantic-object="tray" aria-pressed="false"><i aria-hidden="true"></i><span data-en="Tray">托盘</span></button>
+        </div>
+        <output class="semantic-target-measurement" aria-live="polite"></output>
+      </div>
+      <p class="semantic-target-note" data-semantic-map-note><span data-en="Measured points carry the existing map instance labels. Both layers show the same point cloud from one rendered viewpoint.">从已有地图实例匹配实测点。两种显示基于同一实测点云和渲染视角。</span></p>
+      <p class="semantic-target-note" data-semantic-video-note hidden><span data-en="Original site recording with measured RGB on the left and semantic instances on the right.">场地图原始实录，左侧为实测彩色点云，右侧为语义实例。</span></p>
+    </dialog>
+    <script defer src="./assets/semantic-target/objects.js"></script>
+    <script defer src="./semantic-target.js"></script>
+    <script defer src="./assets/map/objects.js"></script>
+    <script defer src="./site.js"></script>
+    <script defer src="./room.js"></script>
+    <script defer src="./assets/sim/disposal-data.js"></script>
+    <script defer src="./sim.js"></script>
+    <script defer src="./assets/map/mission-scene.js"></script>
+    <script defer src="./mission-map.js"></script>
+    <script defer src="./dispatch.js"></script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "obj_file": "f_business_02_seated_receive_left.obj",
+  "num_vertices": 11829,
+  "num_triangles": 18966,
+  "bbox_min": [
+    -0.1452,
+    -0.2411,
+    0.0
+  ],
+  "bbox_max": [
+    0.5973,
+    0.4017,
+    1.2485
+  ],
+  "height_m": 1.2485,
+  "pelvis_mj": [
+    0.0,
+    -0.0,
+    0.5221
+  ],
+  "l_knee_mj": [
+    0.3829,
+    0.1023,
+    0.4737
+  ],
+  "r_knee_mj": [
+    0.3829,
+    -0.1022,
+    0.4737
+  ],
+  "shoulder_pos_mj": [
+    -0.0211,
+    0.1407,
+    0.9406
+  ],
+  "elbow_pos_mj": [
+    0.1975,
+    0.2182,
+    0.8241
+  ],
+  "wrist_pos_mj": [
+    0.4042,
+    0.2918,
+    0.7806
+  ],
+  "palm_center_mj": [
+    0.4394,
+    0.3141,
+    0.8012
+  ],
+  "palm_top_z_mj": 0.8012,
+  "palm_normal_mj": [
+    0.0002,
+    0.0003,
+    1.0
+  ],
+  "palm_forward_mj": [
+    0.9218,
+    0.3876,
+    -0.0003
+  ],
+  "palm_up_dot": 1.0,
+  "torso_clearance_m": 0.3123,
+  "knee_clearance_m": 0.3275,
+  "seat_underside_z_m": 0.3953
+}
