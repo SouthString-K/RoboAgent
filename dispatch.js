@@ -4,12 +4,16 @@
   const stop = get("mission-stop"), output = get("mission-output"), frame = get("mission-frame");
   const statusText = get("mission-state"), details = get("mission-detail"), warm = get("mission-warm");
   const archive = get("mission-archive"), recording = get("mission-recording");
+  const replayChoice = get("mission-replay-choice"), replayVideo = get("mission-replay-video");
   const examples = {
     doctor: ["把桌子上的水递给医生。", "Bring the water on the desk to the doctor."],
     woman: ["把桌子上的水递给家具区的女人。", "Bring the water on the desk to the woman in the furniture area."]
   };
+  const replayInstructions = {
+    doctor: ["把办公室桌上的蓝盖水瓶递给站在沙发旁的医生。","Bring the blue-capped bottle from the office desk to the doctor standing beside the sofa."],
+    woman: ["把办公室桌上的蓝盖水瓶递给坐在沙发上的女士。","Bring the blue-capped bottle from the office desk to the woman sitting on the sofa."],
+  };
   const messages = {
-    offline:["实时任务需要连接项目仿真服务。下方可播放已有录像。","Live tasks require the project simulation service. Recorded runs are available below."],
     instruction:["请写一条递送指令，例如「把桌子上的水递给医生」。","Enter a delivery request, such as “Bring the water on the desk to the doctor.”"],
     object:["当前场地支持递送桌上的水瓶。请说明物体和接收者。","This scene supports water-bottle delivery. Specify the bottle and recipient."],
     recipient:["要递给哪一位？家具区有坐在沙发上的女士和站在沙发旁的医生，请指明其中一位。","Who should receive the water: the doctor or the woman on the sofa?"],
@@ -61,6 +65,7 @@
   let available=false, run=null, snapshot=null, notice="", lastFrame="", timer, requestKey=null;
   let streaming=false, retryStreamAt=0;
   let clarification="", submitting=false, stopping=false;
+  let replay=null;
   function store(key) { try {if(key)localStorage.setItem(storage,key);else localStorage.removeItem(storage);}catch{} }
   function saved() {try {return localStorage.getItem(storage);}catch{return null;} }
   function showNotice(code="") {
@@ -78,8 +83,17 @@
     if(Array.isArray(value))return value[lang()] || value[0];
     return value?.[lang() ? "en":"zh"] || value?.en || value?.zh || "";
   }
+  function verifiedResult(result) {
+    const force=Number(result.verification?.palm_support_n ?? result.palm_force_n ?? result.recipient_palm_force_n ?? result.support_force_n);
+    const confirmation=t("已确认水瓶由接收者托住，机械手已松开。","Bottle supported by the recipient, robot hand released.");
+    const support=force>0 ? t(" 掌面承托力 "," Palm support ")+force.toFixed(2)+" N" : "";
+    const retry=result.grasp_method==="project_geometry_expert_retry"
+      ? t(" · 抓取由几何控制器重试完成"," · Grasp completed by the geometry controller on retry") : "";
+    return confirmation+support+retry;
+  }
   function render() {
     refreshControls();
+    if(replay){renderReplay();return;}
     if(scene && window.renderMissionMap) {
       get("mission-map").hidden=false;
       window.renderMissionMap(scene,snapshot,lang()===1 ? "en" : "zh");
@@ -96,17 +110,104 @@
       const stamp=Number(u.sim_time_s);
       details.textContent=[lang()===1 ? (phases[phase]?.[1] || localized(u.message)) : localized(u.message),Number.isFinite(stamp)?t("仿真时间 ","Sim time ")+stamp.toFixed(1)+" s":""].filter(Boolean).join(" · ");
     } else if(s.state==="success") {
-      const force=Number(r.verification?.palm_support_n ?? r.palm_force_n ?? r.recipient_palm_force_n ?? r.support_force_n);
-      details.textContent=t("已确认水瓶由接收者托住，机械手已松开。","Bottle supported by the recipient, robot hand released.")+
-        (force>0?t(" 掌面承托力 "," Palm support ")+force.toFixed(2)+" N":"");
-      if(r.grasp_method==="project_geometry_expert_retry")
-        details.textContent+=t(" · 抓取由几何控制器重试完成"," · Grasp completed by the geometry controller on retry");
+      details.textContent=verifiedResult(r);
     } else if(s.state==="failed") {
       const phaseName=phases[r.failed_phase || phase]?.[lang()];
       const reason=localized(r.message || r.error || u.message).split(/[：:]\s*\{/)[0];
       details.textContent=(lang()===0 && reason) || (phaseName ? t("未通过验收 · ","Verification failed · ")+phaseName : t("仿真进程未完成交接。","The simulator ended before handover was verified."));
     } else details.textContent="";
     if(!lastFrame)warm.textContent=running?t("等待本次运行的首帧…","Waiting for the first live frame…"):t("本次运行未收到画面。","No frame was received for this run.");
+  }
+  function lastAt(entries,time) {
+    let left=0,right=entries.length;
+    while(left<right) {
+      const mid=Math.floor((left+right)/2);
+      if(entries[mid].t<=time)left=mid+1;
+      else right=mid;
+    }
+    return left-1;
+  }
+  function timeSeries(entries) {
+    return Array.isArray(entries) ? entries.filter(item=>Number.isFinite(item?.t)).sort((a,b)=>a.t-b.t) : [];
+  }
+  function renderReplay() {
+    const {key, data, samples, positions, routes, overviews, metadataDone}=replay;
+    const time=replayVideo.currentTime;
+    const sample=samples[lastAt(samples,time)];
+    const positionIndex=lastAt(positions,time);
+    const route=routes[lastAt(routes,time)];
+    const overview=overviews[lastAt(overviews,time)]?.overview;
+    const phase=sample?.phase;
+    const verified=data?.result?.success===true && (phase==="complete" || replayVideo.ended);
+    const instruction=localized(data?.instruction);
+    const recordedInstruction=lang() && /\p{Script=Han}/u.test(instruction) ? "" : instruction;
+    get("mission-replay-instruction").textContent=recordedInstruction || replayInstructions[key][lang()];
+    replayVideo.setAttribute("aria-label", t("递水任务录像 · ","Water delivery recording · ")+labels[key][lang()]);
+    get("mission-target").textContent=t("接收者 · ","Recipient · ")+labels[key][lang()];
+    showPlan(data?.plan,phase);
+    if(scene && window.renderMissionMap) {
+      window.renderMissionMap(scene,{
+        id:"replay-"+key, mode:"replay", state:verified ? "success" : "running", recipient:key,
+        route:{path:route?.path,overview}, update:{phase,robot_xy:positions[positionIndex]?.robot_xy},
+        trace:positions.slice(0,positionIndex+1).map(position=>position.robot_xy)
+      },lang() ? "en" : "zh");
+    }
+    let state=t("录像回放","Recorded replay");
+    let detail="";
+    if(replayVideo.error){
+      state=t("录像暂不可用","Recording unavailable");
+    } else if(verified){
+      state=t("交接已验证","Handover verified");
+      detail=verifiedResult(data.result);
+    } else if(phases[phase]){
+      state=phases[phase][lang()];
+      detail=t("录像时间 ","Playback time ")+time.toFixed(1)+" s";
+    } else if(metadataDone && !samples.length){
+      detail=location.protocol==="file:" ? t("通过网页打开可同步路线与任务阶段。","Open the web version for the synchronized map and task stages.")
+        : t("路线与阶段数据暂不可用。","Synchronized route and task stages are unavailable.");
+    }
+    if(statusText.textContent!==state)statusText.textContent=state;
+    if(details.textContent!==detail)details.textContent=detail;
+  }
+  async function selectReplay(key) {
+    if(!Object.hasOwn(examples,key))return;
+    const entry={key,data:null,samples:[],positions:[],routes:[],overviews:[],metadataDone:false};
+    replay=entry;
+    replayVideo.pause();
+    const source="./assets/live-replays/"+key;
+    replayVideo.src=source+".mp4";
+    replayVideo.load();
+    renderReplay();
+    if(location.protocol!=="file:"){
+      try{
+        const response=await fetch(source+".json");
+        if(!response.ok)throw Error(response.status);
+        const data=await response.json();
+        if(data?.recipient!==key)throw Error("Unexpected recipient");
+        entry.data=data;
+        entry.samples=timeSeries(data.samples);
+        entry.positions=entry.samples.filter(sample=>Array.isArray(sample.robot_xy)
+          && Number.isFinite(sample.robot_xy[0]) && Number.isFinite(sample.robot_xy[1]));
+        entry.routes=timeSeries(data.routes);
+        entry.overviews=entry.routes.filter(route=>Array.isArray(route.overview) && route.overview.length>1);
+      }catch{}
+    }
+    entry.metadataDone=true;
+    if(replay===entry)renderReplay();
+  }
+  function showReplay() {
+    for(const id of ["mission-live-title","mission-live-copy","mission-live-heading"])get(id).hidden=true;
+    for(const id of ["mission-replay-title","mission-replay-controls","mission-replay-heading"])get(id).hidden=false;
+    warm.hidden=true;
+    stop.hidden=true;
+    output.hidden=false;
+    replayVideo.hidden=false;
+    replayChoice.onchange=()=>selectReplay(replayChoice.value);
+    for(const type of ["timeupdate","seeking","seeked","ended","loadedmetadata","error"]) {
+      replayVideo.addEventListener(type,renderReplay);
+    }
+    replayVideo.addEventListener("play",()=>window.dispatchEvent(new Event("recording-pause")));
+    selectReplay(replayChoice.value);
   }
   frame.onload=()=>{if(frame.hidden)frame.hidden=false;if(!warm.hidden)warm.hidden=true;};
   frame.onerror=()=>{
@@ -146,7 +247,7 @@
     }catch{if(run===key){showNotice("lost");schedule(key,1500);}}
   }
   async function connect() {
-    if(!["http:","https:"].includes(location.protocol))return false;
+    if(location.hostname==="southstring-k.github.io" || !["http:","https:"].includes(location.protocol))return false;
     // GitHub Pages hosts the recordings. The local preview also provides the runtime.
     try{
       const r=await fetch("./api/runtime",{cache:"no-store"});
@@ -186,7 +287,10 @@
     catch{showNotice("error");stopping=false;refreshControls();}
   };
   recording.onchange=()=>window.dispatchEvent(new CustomEvent("dispatch-take",{detail:{take:recording.value}}));
-  archive.addEventListener("toggle",()=>{if(!archive.open)window.dispatchEvent(new Event("recording-pause"));});
+  archive.addEventListener("toggle",()=>{
+    if(!archive.open)window.dispatchEvent(new Event("recording-pause"));
+    else if(replay)replayVideo.pause();
+  });
   window.addEventListener("languagechange",()=>{
     if(!run && Object.values(examples).flat().includes(input.value))input.value=examples.woman.includes(input.value)?examples.woman[lang()]:examples.doctor[lang()];
     showNotice(notice);render();
@@ -194,7 +298,8 @@
   input.value=examples.woman[lang()];render();
   connect().then(ok=>{
     available=ok;
-    if(!ok){showNotice("offline");archive.open=true;}
+    form.hidden=!ok;
+    if(!ok)showReplay();
     else {fetch("./api/scene",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(s=>{if(s?.people){scene=s;render();}}).catch(()=>{});const key=saved();if(key && /^[a-f0-9]{32}$/.test(key)){run=key;poll(key);}}
     refreshControls();
   });

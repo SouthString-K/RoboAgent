@@ -23,6 +23,7 @@
     ready: ["场地就绪", "Scene ready"],
     waiting: ["等待机器人定位", "Waiting for G1"],
     live: ["实时遥测", "Live telemetry"],
+    replay: ["录像回放", "Recorded replay"],
     success: ["任务完成", "Run complete"],
     failed: ["任务未完成", "Run incomplete"],
     cancelled: ["任务已停止", "Run stopped"],
@@ -188,11 +189,14 @@
       robot = null;
     }
     const published = snapshot?.trace || snapshot?.update?.trace;
-    if (Array.isArray(published) && published.length) {
+    if (Array.isArray(published) && (published.length || snapshot?.mode === "replay")) {
       trace = published.map(point).filter(Boolean);
     }
     const latest = point(snapshot?.update?.robot_xy) || trace.at(-1);
-    if (!latest) return;
+    if (!latest) {
+      if (snapshot?.mode === "replay") robot = null;
+      return;
+    }
     robot = latest;
     const previous = trace.at(-1);
     if (!previous || Math.hypot(latest[0] - previous[0], latest[1] - previous[1]) >= 0.04) {
@@ -249,7 +253,8 @@
     const targetText = recipientName ? `${region} · ${recipientName}${coordinates ? `  (${coordinates}) m` : ""}` : "";
     text(view.target.querySelector("span"), targetText);
     const state = snapshot?.state;
-    const status = state === "running" ? (robot ? "live" : "waiting") : (strings[state] ? state : "ready");
+    const status = snapshot?.mode === "replay" ? "replay"
+      : state === "running" ? (robot ? "live" : "waiting") : (strings[state] ? state : "ready");
     view.host.dataset.mapState = status;
     text(view.status, t(status));
     text(view.description, [t("description"), targetText, t(status)].filter(Boolean).join(" "));
