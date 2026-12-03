@@ -1,0 +1,44 @@
+{
+  "grasp": {
+    "media": "vla-grasp.mp4",
+    "environment": "MuJoCo closed-loop model rollout",
+    "sourceVideo": "VLA_Manipulation/assets/previews/g1_joint_20261130/side_grasp_water_bottle_blue_24113001.mp4",
+    "policyServerLog": "VLA_Manipulation/assets/previews/g1_joint_20261130/policy_server.log",
+    "rolloutEvidence": "VLA_Manipulation/assets/previews/g1_joint_20261130/results.json",
+    "seed": 24113001,
+    "modelCheckpoint": "VLA_Manipulation/checkpoints/g1_joint_20261130_step020000_merged/pretrained_model",
+    "instruction": "pick up the water bottle with a blue cap",
+    "result": {
+      "success": true,
+      "maxObjectClearanceM": 0.08786039008357271,
+      "touchBodies": [
+        "right_index_2",
+        "right_little_2",
+        "right_middle_2",
+        "right_ring_2",
+        "right_thumb_3"
+      ],
+      "deskContactCount": 0
+    }
+  },
+  "handover": {
+    "media": "vla-handover.mp4",
+    "environment": "Recorded MuJoCo run with SmolVLA and supplementary control",
+    "sourceVideo": "Agent_system/logs/reconstructed_office_demo/G1_递一瓶水_沙发坐姿版.mp4",
+    "sourceRangeSeconds": [
+      43.88,
+      54.52
+    ],
+    "rolloutEvidence": "Agent_system/logs/reconstructed_office_demo/坐姿递水运行记录.json",
+    "scriptArchive": "Agent_system/logs/reconstructed_office_demo/坐姿递水拍摄工程.zip",
+    "scriptPathInArchive": "scripts/give_run.py",
+    "modelCheckpoint": "VLA_Manipulation/checkpoints/g1_joint_20261130_step020000_merged/pretrained_model",
+    "instruction": "hand over the water bottle with a blue cap",
+    "controlBoundary": "After pre-alignment and an inverse-kinematics retargeting step, SmolVLA produced the right arm and hand commands from onboard RGB and right-arm state. It opened the hand during transfer. The scripted controller retracted the arm once the bottle was supported.",
+    "result": {
+      "policyChunks": 14,
+      "simulatedPalmSupportN": 3.333090937396146,
+      "finalRobotContact": []
+    }
+  }
+}
