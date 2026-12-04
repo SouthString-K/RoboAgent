@@ -6,6 +6,7 @@ const scriptURL = document.currentScript?.src || document.baseURI;
 const handoverInstruction = ["把桌上的蓝盖水瓶递给坐在沙发上的医生。", "Bring the blue-cap bottle to the doctor seated on the sofa."];
 const disposalInstruction = ["把桌上的蓝盖水瓶投进白柱旁的回收桶。", "Put the blue-cap bottle from the table into the recycling bin by the white pillar."];
 const getLanguage = () => document.documentElement.lang.toLowerCase().startsWith("zh") ? 0 : 1;
+let compactStream = true;
 let activeTake = root.dataset.takeInitial || "disposal";
 let dispose = mountReplay(root, activeTake === "disposal" ? window.humanoidDisposalReplay : null);
 window.addEventListener("dispatch-take", ({detail}) => {
@@ -56,6 +57,10 @@ function mountReplay(root, disposal) {
     replay: ["重新播放", "Replay"],
     expand: ["全屏", "Fullscreen"],
     collapse: ["退出全屏", "Exit fullscreen"],
+    compact: ["流畅", "Lite"],
+    detailed: ["清晰", "Detail"],
+    useCompact: ["切换到流畅画质", "Switch to lower bandwidth"],
+    useDetailed: ["切换到清晰画质", "Switch to higher detail"],
     speed: ["调整播放速度", "Change playback speed"],
     source: disposal?.source ?? ["Unitree G1 · 50 Hz 控制轨迹 · 剪辑回放", "Unitree G1 · 50 Hz control trace · edited replay"],
     deliveryConfirmed: disposal?.outcome ?? ["蓝盖水瓶已递到您的手中。", "The blue-cap bottle is in your hands."],
@@ -164,6 +169,7 @@ function mountReplay(root, disposal) {
           </div>
         </div>
         <span class="sv-clock"></span>
+        <button type="button" class="sv-quality"></button>
         <button type="button" class="sv-speed" data-label="speed">1×</button>
         ${button("expand", "expand")}
         </div>
@@ -186,6 +192,7 @@ function mountReplay(root, disposal) {
   const play = pick(".sv-play");
   const fullscreen = pick(".sv-expand");
   const speed = pick(".sv-speed");
+  const quality = pick(".sv-quality");
   const plan = pick(".sv-plan");
   const planToggle = pick(".sv-plan-toggle");
   const logNote = pick(".sv-note");
@@ -218,7 +225,13 @@ function mountReplay(root, disposal) {
   let previousChapter = "";
   let previousClock = -1;
 
+  function showQuality() {
+    quality.textContent = translate(compactStream ? "compact" : "detailed");
+    label(quality, compactStream ? "useDetailed" : "useCompact");
+  }
+
   function localize() {
+    showQuality();
     const lang = language();
     for (const node of root.querySelectorAll("[data-text]")) node.textContent = translate(node.dataset.text);
     for (const node of root.querySelectorAll("[data-aria]")) node.setAttribute("aria-label", translate(node.dataset.aria));
@@ -293,7 +306,7 @@ function mountReplay(root, disposal) {
     sensorTime = -1;
     poster.src = file(cameras[angle][0], "webp");
     poster.hidden = false;
-    main.src = file("stream/" + cameras[angle][0], "mp4");
+    main.src = file((compactStream ? "lite/" : "stream/") + cameras[angle][0], "mp4");
     main.playbackRate = rate;
   }
 
@@ -308,8 +321,10 @@ function mountReplay(root, disposal) {
     if (main.readyState < 2 || main.seeking || pendingSeek || sensorTime === main.currentTime) return;
     sensorTime = main.currentTime;
     poster.hidden = true;
-    // Each frame carries a 768×432 main view and two 192×108 camera views to its right.
-    sensorViews.forEach((ctx, i) => ctx?.drawImage(main, 768, i * 108, 192, 108, 0, 0, 192, 108));
+    // The two sensor frames occupy the right fifth of each encoded frame.
+    const width = main.videoWidth / 5;
+    const height = width * 9 / 16;
+    sensorViews.forEach((ctx, i) => ctx?.drawImage(main, width * 4, i * height, width, height, 0, 0, 192, 108));
   }
 
   function nextFrame() {
@@ -534,6 +549,14 @@ function mountReplay(root, disposal) {
   pick(".sv-minus").addEventListener("click", () => zoomBy(-1));
   pick(".sv-reset").addEventListener("click", resetView);
   range.addEventListener("input", () => seek(Number(range.value)));
+  quality.addEventListener("click", () => {
+    compactStream = !compactStream;
+    showQuality();
+    if (!pendingSeek && main.readyState >= 1) time = main.currentTime;
+    main.pause();
+    if (connected) attachMain();
+    else connect();
+  });
   speed.addEventListener("click", () => {
     const rates = [1, 1.5, 2, 0.5];
     rate = rates[(rates.indexOf(rate) + 1) % rates.length];
