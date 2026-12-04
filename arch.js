@@ -257,10 +257,15 @@
       refs.cons.push({ g: grp, c: c, lab: lab, state: "" });
     });
 
+    POSES.forEach((src, i) => {
+      const image = svg("image", { id: "arch-pose-" + i, width: g.poseStep - 6, height: g.poseH, preserveAspectRatio: "xMidYMax meet" });
+      if (refs.poseOk) image.setAttribute("href", src);
+      defs.appendChild(image);
+    });
     const poseG = svg("g", { class: "arch-poses" });
     const nPose = Math.ceil((g.W - g.G) / g.poseStep) + 5;
     for (let i = 0; i < nPose; i++) {
-      const im = svg("image", { class: "arch-pose", width: g.poseStep - 6, height: g.poseH, preserveAspectRatio: "xMidYMax meet" });
+      const im = svg("use", { class: "arch-pose" });
       poseG.appendChild(im);
       refs.poses.push({ n: im, idx: -1, op: -1 });
     }
@@ -366,7 +371,10 @@
   }
 
   /* ---------- recorded gait strip: only shown when every pose really loads ---------- */
-  (function loadPoses() {
+  let posesRequested = false;
+  function loadPoses() {
+    if (posesRequested) return;
+    posesRequested = true;
     let left = POSES.length, ok = true;
     POSES.forEach((src) => {
       const im = new Image();
@@ -374,9 +382,10 @@
       im.onerror = () => { ok = false; };
       im.src = src;
     });
-  })();
+  }
   function showPoses() {
     refs.poseOk = true;
+    POSES.forEach((src, i) => svgEl.querySelector("#arch-pose-" + i)?.setAttribute("href", src));
     const pg = svgEl.querySelector(".arch-poses");
     if (pg) pg.setAttribute("opacity", "1");
     render();
@@ -509,8 +518,7 @@
         const idx = ((j % 6) + 6) % 6;
         if (idx !== r.idx) {
           r.idx = idx;
-          r.n.setAttribute("href", POSES[idx]);
-          r.n.setAttributeNS(XLINK, "xlink:href", POSES[idx]);
+          r.n.setAttribute("href", "#arch-pose-" + idx);
         }
         const dx = x + pw / 2 - g.NOW;
         let op;
@@ -600,9 +608,10 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       entries.forEach((e) => { onScreen = e.isIntersecting; });
+      if (onScreen) loadPoses();
       sync();
     }, { threshold: 0.08 }).observe(root);
-  }
+  } else loadPoses();
   if (REDUCED && REDUCED.addEventListener) {
     REDUCED.addEventListener("change", (e) => { if (e.matches) { playing = false; sync(); } });
   }
