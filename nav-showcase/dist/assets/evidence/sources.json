@@ -1,0 +1,153 @@
+{
+  "note": "Local recordings, simulation exports and measured training logs used in the showcase.",
+  "generated": "2026-12-04",
+  "gallery": [
+    {
+      "card": "nav",
+      "file": "assets/evidence/nav-policy.mp4",
+      "poster": "assets/evidence/nav-policy.webp",
+      "source": "humanoid-navigation-rl/deployment/results/crossing_sensor_closed_loop.mp4",
+      "evidence": "humanoid-navigation-rl/deployment/results/crossing_sensor_closed_loop.json",
+      "claim": "Trained navigation policy weights driving the base in sensor closed loop; result 'goal reached', model_sha256 57aa4e92…",
+      "transform": "Full recording, resized to 960px width, H.264 faststart, no audio."
+    },
+    {
+      "card": "avoid",
+      "file": "assets/evidence/obstacle-crossing.mp4",
+      "poster": "assets/evidence/obstacle-crossing.webp",
+      "source": "humanoid-navigation-rl/deployment/results/multi_crossing_seed0.mp4",
+      "evidence": "humanoid-navigation-rl/deployment/results/multi_crossing_seed0.json",
+      "claim": "Multiple crossing cylinders; result 'goal reached', contact_s null, min_body_clearance_m 0.846",
+      "transform": "Full recording, resized to 960px width, H.264 faststart, no audio."
+    },
+    {
+      "card": "loco",
+      "file": "assets/evidence/locomotion.mp4",
+      "poster": "assets/evidence/locomotion.webp",
+      "source": "humanoid-navigation-rl/super_loco_v3_13dof/media/mujoco_v3a_13_step_hold_walk.mp4",
+      "claim": "13-DoF heading-hold gait policy replayed in MuJoCo.",
+      "transform": "Full recording, resized to 960px width, H.264 faststart, no audio."
+    },
+    {
+      "card": "vla",
+      "file": "assets/evidence/vla-grasp.mp4",
+      "poster": "assets/evidence/vla-grasp.webp",
+      "source": "assets/paper/vla-grasp.mp4",
+      "evidence": "assets/paper/vla-execution-provenance.json (seed 24113001, instruction 'pick up the water bottle with a blue cap', success true)",
+      "claim": "VLA policy grasp rollout in MuJoCo closed loop",
+      "transform": "ffmpeg re-encode, scale<=960, 24fps, crf30, no audio",
+      "trainingTrace": {
+        "source": "VLA_Manipulation/checkpoints/g1_smolvla_step020000_action_expert/train_g1_smolvla_v1.log",
+        "intervalSteps": 50,
+        "checkpoint": "g1_smolvla_step020000_action_expert",
+        "file": "assets/evidence/training-trace.js"
+      }
+    },
+    {
+      "card": "semantic",
+      "file": "assets/evidence/semantic-map.mp4",
+      "poster": "assets/evidence/semantic-map.webp",
+      "source": "concept_official/data/arena_20261107_bundle/model_fusion/furniture/{model_manifest.json,instances.npz}",
+      "evidence": "concept_official/data/arena_20261107_bundle/model_fusion/furniture/instances.json",
+      "claim": "Furniture-area RGB-D mapping replay with instance colouring.",
+      "transform": "Replay the visibility of the fused points from every third registered RGB-D keyframe. Use the original transforms, depth scale and camera intrinsics. Colour final geometry by source instance ID."
+    },
+    {
+      "card": "room",
+      "file": "assets/evidence/room-tour.mp4",
+      "poster": "assets/evidence/room-tour.webp",
+      "source": "assets/room/overview-tour.mp4",
+      "claim": "Overview tour of the reconstructed office and matching simulation",
+      "transform": "ffmpeg re-encode, scale<=960, 24fps, crf30, no audio"
+    }
+  ],
+  "perception": {
+    "clip": "assets/evidence/refine.mp4",
+    "stills": [
+      "assets/evidence/refine-0.webp",
+      "assets/evidence/refine-1.webp",
+      "assets/evidence/refine-2.webp"
+    ],
+    "durationSeconds": 16.52,
+    "chapters": [
+      {
+        "stage": 1,
+        "start": 0,
+        "end": 2.6,
+        "original": "8.8-11.4 s",
+        "label_zh": "锁定蓝盖水瓶",
+        "label_en": "Lock on the blue-cap bottle"
+      },
+      {
+        "stage": 2,
+        "start": 2.6,
+        "end": 7,
+        "original": "11.4-15.8 s",
+        "label_zh": "微调桌边站位",
+        "label_en": "Refine the stance at the table"
+      },
+      {
+        "stage": 3,
+        "start": 7,
+        "end": 16.52,
+        "original": "15.8-25.3 s",
+        "label_zh": "五指握住提起",
+        "label_en": "Five fingers close and lift"
+      }
+    ],
+    "facts": {
+      "source": "Agent_system/logs/reconstructed_office_demo/坐姿递水运行记录.json (S4_servo_to_object, S5_vla_grasp)",
+      "forwardStanceError": "logged x error +0.0631 m to -0.0019 m, shown as absolute magnitudes 6.3 cm -> 0.2 cm",
+      "contact": "5 fingers"
+    }
+  },
+  "hardware": {
+    "viewer": "assets/instrument/g1-viewer.js",
+    "model": [
+      "assets/instrument/g1-body.bin",
+      "assets/instrument/g1-head.bin",
+      "assets/instrument/g1-hands.bin"
+    ],
+    "manifest": "assets/instrument/g1-manifest.json",
+    "sourceRecord": "assets/instrument/SOURCE.md",
+    "fallbackPoster": "assets/instrument/g1-poster.png",
+    "palmMacro": "assets/paper/inspire-ftp-palm.webp",
+    "sensors": [
+      {
+        "id": "head",
+        "label": "D435i (head)",
+        "feed": "assets/evidence/feed-head.mp4",
+        "source": "assets/sim/rgb.mp4",
+        "start": 13.5,
+        "duration": 8
+      },
+      {
+        "id": "wrist",
+        "label": "D435i (wrist)",
+        "feed": "assets/evidence/feed-wrist.mp4",
+        "source": "assets/sim/disposal-wrist.mp4",
+        "start": 39,
+        "duration": 8
+      },
+      {
+        "id": "chest",
+        "label": "D455 (chest)",
+        "feed": "assets/evidence/feed-depth.mp4",
+        "source": "assets/sim/depth.mp4",
+        "start": 13.5,
+        "duration": 8
+      }
+    ],
+    "viewerApi": "window.createRoboInstrument(canvas) -> Promise<controller>"
+  },
+  "architecture": {
+    "source": "Agent_system/logs/reconstructed_office_demo/坐姿递水拍摄工程.zip",
+    "take": "take/scene.mjb + take/trace.npz",
+    "sample": [
+      225,
+      265
+    ],
+    "controlHz": 50,
+    "description": "Six isolated G1 poses and six joint traces across one recorded 0.8 second gait excerpt. Stack scheduling is illustrative."
+  }
+}
