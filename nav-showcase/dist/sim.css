@@ -427,7 +427,7 @@
   width: min(68%, 760px);
   min-height: 53px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
   gap: clamp(6px, .75vw, 12px);
   align-items: center;
   padding: 5px 12px 5px 6px;
@@ -539,6 +539,7 @@
   white-space: nowrap;
 }
 
+#sim-viewer .sv-quality,
 #sim-viewer .sv-speed {
   min-width: 32px;
   min-height: 34px;
@@ -548,7 +549,7 @@
   font-weight: 650;
 }
 
-#sim-viewer .sv-speed:hover { background: #48423c; }
+#sim-viewer .sv-quality:hover, #sim-viewer .sv-speed:hover { background: #48423c; }
 #sim-viewer .sv-expand { width: 34px; height: 34px; border: 0; background: transparent; }
 #sim-viewer .sv-expand:hover { background: #48423c; }
 
@@ -683,7 +684,7 @@
     bottom: 8px;
     width: calc(100% - 16px);
     min-height: 71px;
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: auto 1fr auto auto auto;
     grid-template-rows: auto auto;
     gap: 2px 6px;
     padding: 4px 7px 6px;
@@ -692,12 +693,13 @@
 
   #sim-viewer .sv-play { grid-area: 2 / 1; width: 36px; height: 36px; }
   .sv-seek { display: contents; }
-  .sv-chapters { grid-area: 1 / 1 / 2 / 5; justify-content: space-between; gap: 2px; }
+  .sv-chapters { grid-area: 1 / 1 / 2 / 6; justify-content: space-between; gap: 2px; }
   #sim-viewer .sv-chapters button { min-height: 25px; padding: 2px 5px; font-size: 10px; }
   .sv-ruler { grid-area: 2 / 2; margin-top: 0; }
   .sv-clock { grid-area: 2 / 2; justify-self: end; align-self: end; margin-bottom: -5px; font-size: 9px; pointer-events: none; }
-  #sim-viewer .sv-speed { grid-area: 2 / 3; min-height: 34px; min-width: 35px; }
-  #sim-viewer .sv-expand { grid-area: 2 / 4; }
+  #sim-viewer .sv-quality { grid-area: 2 / 3; padding: 3px 7px; font-size: 10px; }
+  #sim-viewer .sv-speed { grid-area: 2 / 4; min-height: 34px; min-width: 35px; }
+  #sim-viewer .sv-expand { grid-area: 2 / 5; }
 }
 
 @media (max-width: 350px) {
