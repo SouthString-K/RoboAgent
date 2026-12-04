@@ -6,10 +6,6 @@
   line-height: 1.4;
 }
 
-.sv-disposal .sv-picture video {
-  object-fit: contain;
-}
-
 .sv-plan-bin { fill: #24778b; stroke: #9bd3df; stroke-width: .6px; }
 
 #sim-viewer * { box-sizing: border-box; }
@@ -48,17 +44,22 @@
   pointer-events: none;
 }
 
-.sv-picture { transform-origin: 50% 50%; }
-.sv-picture video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 53%;
+.sv-picture { transform-origin: 50% 50%; container-type: size; overflow: hidden; }
+.sv-film {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   filter: contrast(1.04) saturate(.89) brightness(.91);
 }
-
-.sv-picture video.sv-blend-media { filter: none; }
+.sv-film .sv-main { display: block; width: 125%; max-width: none; height: 100%; object-fit: fill; }
+.sv-film .sv-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sv-disposal .sv-film, .sv-shell:fullscreen .sv-film, .sv-shell.sv-expanded .sv-film {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+}
 
 .sv-plan {
   position: absolute;
@@ -345,7 +346,8 @@
   box-shadow: 0 8px 20px rgb(0 0 0 / 15%);
 }
 
-.sv-sensor video {
+.sv-sensor canvas {
+  background-size: cover;
   display: block;
   width: 100%;
   height: 100%;
@@ -593,8 +595,7 @@
 
 .sv-shell:fullscreen .sv-stage,
 .sv-shell.sv-expanded .sv-stage { flex: 1; min-height: 0; }
-.sv-shell:fullscreen .sv-picture video,
-.sv-shell.sv-expanded .sv-picture video { object-fit: contain; }
+
 
 .sv-visually-hidden {
   position: absolute;
@@ -625,7 +626,7 @@
 @media (max-width: 700px) {
   .sv-shell { border-radius: 13px; }
   .sv-stage { aspect-ratio: 4 / 5.7; min-height: 0; }
-  .sv-picture video { object-position: 54% center; }
+
   .sv-viewbar { align-items: start; flex-wrap: wrap; }
   .sv-source { padding: 5px 7px; min-height: 33px; gap: 6px; font-size: 10px; }
   .sv-source::before { flex: 0 0 6px; }

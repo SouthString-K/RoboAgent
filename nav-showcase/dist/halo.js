@@ -231,7 +231,7 @@
     }
     focusHand();
     window.addEventListener("load", focusHand, { once: true });
-    const evidence = doc.querySelector('script[src="./evidence.js"]');
+    const evidence = doc.querySelector('script[src^="./evidence.js"]');
     if (evidence) evidence.addEventListener("load", focusHand, { once: true });
   }
 

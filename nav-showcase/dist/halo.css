@@ -485,3 +485,6 @@ html[lang="en"] .hero-project { font-size: .76em; }
  .halo-sim .halo-pill { min-height:29px; font-size:12px; }
  .halo-sim .sv-source { visibility:hidden; }
 }
+
+/* A link directly to a replay should land on it without traversing the gallery. */
+html:has(#simulation:target) { scroll-behavior: auto; }

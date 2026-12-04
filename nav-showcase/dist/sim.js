@@ -78,14 +78,16 @@ function mountReplay(root, disposal) {
   };
   const icon = (name) => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const file = (name, ext) => new URL(`./assets/sim/${name}.${ext}`, scriptURL).href;
-  const video = (name, extra = "") => `<video ${extra} poster="${file(name, "webp")}" preload="none" muted playsinline disableremoteplayback aria-hidden="true"></video>`;
   const button = (id, graphic) => `<button type="button" data-label="${id}" class="sv-icon sv-${id}">${icon(graphic)}</button>`;
 
   root.innerHTML = `
     <section class="sv-shell${disposal ? " sv-disposal" : ""}" data-aria="playback">
       <div class="sv-stage" tabindex="0" role="group" data-aria="playback" aria-describedby="sv-keyboard">
         <div class="sv-picture">
-          ${video(cameras[0][0], 'class="sv-main"')}
+          <div class="sv-film">
+            <video class="sv-main" preload="none" muted playsinline disableremoteplayback aria-hidden="true"></video>
+            <img class="sv-poster" src="${file(cameras[0][0], "webp")}" alt="">
+          </div>
           <div class="sv-plan" hidden>
             <svg class="sv-plan-map" viewBox="0 0 882 594" role="img" data-aria="plan">
               <image width="882" height="594"></image>
@@ -140,7 +142,7 @@ function mountReplay(root, disposal) {
         </aside>
         <div class="sv-sensors">
           ${onboard.map(([name, label, tag]) => `<div class="sv-sensor${label === "depth" ? " sv-sensor-depth" : ""}">
-            ${video(name, `class="sv-${label}"`)}
+            <canvas class="sv-${label}" width="192" height="108" style="background-image:url('${file(name, "webp")}')" aria-hidden="true"></canvas>
             <span class="sv-sensor-title" data-text="${label}"></span>
             <span class="sv-sensor-tag">${tag}</span>
             ${label === "depth" ? '<div class="sv-scale"><span>0.2 m</span><span></span><span>3.0 m</span></div>' : ""}
@@ -175,7 +177,8 @@ function mountReplay(root, disposal) {
   const stage = pick(".sv-stage");
   const picture = pick(".sv-picture");
   const main = pick(".sv-main");
-  const sensors = [...root.querySelectorAll(".sv-sensor video")].map((node, index) => [onboard[index][0], node]);
+  const poster = pick(".sv-poster");
+  const sensorViews = [...root.querySelectorAll(".sv-sensor canvas")].map(canvas => canvas.getContext("2d"));
   const range = pick("input");
   const timeLabel = pick(".sv-clock");
   const alert = pick(".sv-alert");
@@ -197,7 +200,7 @@ function mountReplay(root, disposal) {
   let rate = 1;
   let playing = false;
   let connected = false;
-  let sensorsConnected = false;
+  let sensorTime = -1;
   let lastPaint = -Infinity;
   let pendingSeek = false;
   let showError = false;
@@ -211,6 +214,9 @@ function mountReplay(root, disposal) {
   const stamp = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
   const atEnd = () => time >= end - 0.08;
   const isFullscreen = () => document.fullscreenElement === shell || shell.classList.contains("sv-expanded");
+
+  let previousChapter = "";
+  let previousClock = -1;
 
   function localize() {
     const lang = language();
@@ -238,25 +244,32 @@ function mountReplay(root, disposal) {
     const complete = time >= (disposal?.completeAt ?? 54.48);
     const lang = language();
     const chapter = chapters[index];
-    for (const node of chapterButtons) {
-      const id = Number(node.dataset.chapter);
-      const done = id < index || complete;
-      node.classList.toggle("sv-current", id === index);
-      node.classList.toggle("sv-done", done);
-      if (id === index) node.setAttribute("aria-current", "step");
-      else node.removeAttribute("aria-current");
-      const detail = node.querySelector(".sv-phase-detail");
-      if (detail) {
-        const description = (done ? chapters[id].result : chapters[id].detail)[lang];
-        if (detail.textContent !== description) detail.textContent = description;
+    const chapterState = index + ":" + complete + ":" + lang;
+    if (chapterState !== previousChapter) {
+      previousChapter = chapterState;
+      logNote.textContent = complete ? translate("deliveryConfirmed") : chapter.detail[lang];
+      logNote.classList.toggle("sv-complete", complete);
+      for (const node of chapterButtons) {
+        const id = Number(node.dataset.chapter);
+        const done = id < index || complete;
+        node.classList.toggle("sv-current", id === index);
+        node.classList.toggle("sv-done", done);
+        if (id === index) node.setAttribute("aria-current", "step");
+        else node.removeAttribute("aria-current");
+        const detail = node.querySelector(".sv-phase-detail");
+        if (detail) {
+          const description = (done ? chapters[id].result : chapters[id].detail)[lang];
+          if (detail.textContent !== description) detail.textContent = description;
+        }
       }
     }
     range.value = time;
-    range.setAttribute("aria-valuetext", stamp(time));
-    timeLabel.textContent = `${stamp(time)} / ${stamp(end)}`;
+    if (Math.floor(time) !== previousClock) {
+      previousClock = Math.floor(time);
+      range.setAttribute("aria-valuetext", stamp(time));
+      timeLabel.textContent = `${stamp(time)} / ${stamp(end)}`;
+    }
     progress.style.width = `${time / end * 100}%`;
-    logNote.textContent = complete ? translate("deliveryConfirmed") : chapter.detail[lang];
-    logNote.classList.toggle("sv-complete", complete);
     traceLegend.hidden = !plan.hidden ? time < 0.04 : Boolean(disposal) || index === 1 || time >= 41.32;
     if (!plan.hidden) paintPlan();
     const playback = playing ? "pause" : atEnd() ? "replay" : "play";
@@ -277,38 +290,31 @@ function mountReplay(root, disposal) {
 
   function attachMain() {
     pendingSeek = true;
-    main.poster = file(cameras[angle][0], "webp");
-    const source = new URL(file(cameras[angle][0], "mp4"));
-    source.search = new URL(scriptURL).search;
-    main.src = source.href;
+    sensorTime = -1;
+    poster.src = file(cameras[angle][0], "webp");
+    poster.hidden = false;
+    main.src = file("stream/" + cameras[angle][0], "mp4");
     main.playbackRate = rate;
   }
 
   function connect() {
     if (connected) return;
     connected = true;
-    main.preload = "metadata";
+    main.preload = navigator.connection?.saveData ? "metadata" : "auto";
     attachMain();
   }
 
-  function connectSensors() {
-    if (sensorsConnected || scope.signal.aborted) return;
-    sensorsConnected = true;
-    for (const [name, node] of sensors) {
-      node.preload = "metadata";
-      node.src = file(name, "mp4");
-    }
+  function drawSensorViews() {
+    if (main.readyState < 2 || main.seeking || pendingSeek || sensorTime === main.currentTime) return;
+    sensorTime = main.currentTime;
+    poster.hidden = true;
+    // Each frame carries a 768×432 main view and two 192×108 camera views to its right.
+    sensorViews.forEach((ctx, i) => ctx?.drawImage(main, 768, i * 108, 192, 108, 0, 0, 192, 108));
   }
 
-  function syncSensors(force = false) {
-    for (const [, node] of sensors) {
-      if (node.playbackRate !== rate) node.playbackRate = rate;
-      if (node.readyState < 1 || node.seeking) continue;
-      const target = Math.min(time, node.duration);
-      if (Math.abs(node.currentTime - target) > (force ? 0.04 : 0.24)) node.currentTime = target;
-      if (playing && !main.paused && !main.seeking && node.paused && !atEnd()) node.play().catch(() => {});
-      if ((!playing || main.paused || main.seeking) && !node.paused) node.pause();
-    }
+  function nextFrame() {
+    if (frame || !playing) return;
+    frame = main.requestVideoFrameCallback ? main.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
   }
 
   function seek(position) {
@@ -316,7 +322,6 @@ function mountReplay(root, disposal) {
     connect();
     time = Math.max(0, Math.min(end, position));
     if (main.readyState >= 1 && !pendingSeek) main.currentTime = Math.min(time, main.duration);
-    syncSensors();
     paint();
   }
 
@@ -331,13 +336,13 @@ function mountReplay(root, disposal) {
         seek(stop);
         return;
       }
+      drawSensorViews();
       if (now - lastPaint >= 80) {
-        syncSensors();
         paint();
         lastPaint = now;
       }
     }
-    frame = requestAnimationFrame(loop);
+    nextFrame();
   }
 
   function start() {
@@ -347,8 +352,7 @@ function mountReplay(root, disposal) {
         main.pause();
         return;
       }
-      syncSensors();
-      if (!frame) frame = requestAnimationFrame(loop);
+      nextFrame();
     }).catch((error) => {
       if (scope.signal.aborted || error.name === "AbortError") return;
       pause();
@@ -358,10 +362,13 @@ function mountReplay(root, disposal) {
   }
 
   function pause() {
+    if (playing) window.dispatchEvent(new CustomEvent("simulation-playback", { detail: { playing: false } }));
     playing = false;
     main.pause();
-    for (const [, node] of sensors) node.pause();
-    if (frame) cancelAnimationFrame(frame);
+    if (frame) {
+      if (main.cancelVideoFrameCallback) main.cancelVideoFrameCallback(frame);
+      else cancelAnimationFrame(frame);
+    }
     frame = 0;
     paint();
   }
@@ -378,6 +385,7 @@ function mountReplay(root, disposal) {
       attachMain();
     }
     playing = true;
+    window.dispatchEvent(new CustomEvent("simulation-playback", { detail: { playing: true } }));
     paint();
     start();
   }
@@ -392,7 +400,6 @@ function mountReplay(root, disposal) {
       return;
     }
     main.pause();
-    for (const [, node] of sensors) node.pause();
     attachMain();
   }
 
@@ -504,10 +511,9 @@ function mountReplay(root, disposal) {
     if (time > 0) main.currentTime = Math.min(time, main.duration);
     start();
   }, bindings);
-  main.addEventListener("playing", connectSensors, bindings);
+  main.addEventListener("loadeddata", drawSensorViews, bindings);
   main.addEventListener("seeked", () => {
-    connectSensors();
-    syncSensors(true);
+    drawSensorViews();
     paint();
   }, bindings);
   main.addEventListener("ended", () => {
@@ -519,7 +525,6 @@ function mountReplay(root, disposal) {
     showError = true;
     pause();
   }, bindings);
-  for (const [, node] of sensors) node.addEventListener("loadedmetadata", () => syncSensors(true), bindings);
 
   play.addEventListener("click", togglePlayback);
   for (const button of chapterButtons) button.addEventListener("click", () => seek(chapters[Number(button.dataset.chapter)].start));
@@ -533,7 +538,6 @@ function mountReplay(root, disposal) {
     const rates = [1, 1.5, 2, 0.5];
     rate = rates[(rates.indexOf(rate) + 1) % rates.length];
     main.playbackRate = rate;
-    syncSensors();
     speed.textContent = `${rate}×`;
   });
   fullscreen.addEventListener("click", toggleFullscreen);
@@ -599,24 +603,22 @@ function mountReplay(root, disposal) {
   applyView();
   localize();
   let observer;
+  if (location.hash === "#simulation" && root.dataset.takeInitial) connect();
   if ("IntersectionObserver" in window) {
     observer = new IntersectionObserver(([entry]) => {
       if (scope.signal.aborted) return;
       if (!entry.isIntersecting) return;
       connect();
       observer.disconnect();
-    }, {rootMargin: "160px"});
+    }, {rootMargin: "520px 0px"});
     observer.observe(root);
   } else connect();
   return () => {
     scope.abort();
     observer?.disconnect();
     pause();
-    for (const node of [main, ...sensors.map(([, video]) => video)]) {
-      if (!node.hasAttribute("src")) continue;
-      node.removeAttribute("src");
-      node.load();
-    }
+    main.removeAttribute("src");
+    main.load();
   };
 }
 

@@ -222,9 +222,8 @@
     CARDS.forEach((card) => {
       const tile = el("button", "ev-tile", { type: "button", "aria-haspopup": "dialog", "data-card": card.id });
       const media = el("span", "ev-tile-media");
-      const video = el("video", null, { muted: "", loop: "", playsinline: "", preload: "none", poster: card.poster, tabindex: "-1", "aria-hidden": "true" });
+      const video = el("video", null, { muted: "", loop: "", playsinline: "", preload: "none", tabindex: "-1", "aria-hidden": "true" });
       video.muted = true;
-      video.src = card.src.replace(".mp4", "-preview.mp4");
       const veil = el("span", "ev-tile-veil");
       media.append(video, veil);
       const pill = el("span", "ev-tile-pill");
@@ -294,14 +293,33 @@
     };
 
     let opener = null;
+    let replayPlaying = false;
     const syncPreview = (t) => {
-      if (t.visible && !doc.hidden && !dialog.open && !reduced()) play(t.video);
-      else pause(t.video);
+      clearTimeout(t.previewTimer);
+      if (!t.visible || doc.hidden || dialog.open || reduced() || replayPlaying) {
+        if (t.video.hasAttribute("src")) {
+          t.video.removeAttribute("src");
+          t.video.load();
+        }
+        return;
+      }
+      t.previewTimer = setTimeout(() => {
+        if (!t.video.hasAttribute("src")) t.video.src = t.card.src.replace(".mp4", "-preview.mp4");
+        play(t.video);
+      }, 240);
     };
     const syncPreviews = () => tiles.forEach(syncPreview);
+    window.addEventListener("simulation-playback", event => {
+      replayPlaying = event.detail.playing;
+      syncPreviews();
+    });
     tiles.forEach((t) => {
       t.visible = false;
-      inView(t.tile, (visible) => { t.visible = visible; syncPreview(t); });
+      inView(t.tile, (visible) => {
+        t.visible = visible;
+        if (visible && !t.video.poster) t.video.poster = t.card.poster;
+        syncPreview(t);
+      });
       t.tile.addEventListener("click", () => {
         opener = t.tile;
         current = t.card;
@@ -378,7 +396,7 @@
     const panels = PERCEPTION.stages.map((st, i) => {
       const p = el("button", "ev-panel", { type: "button", "data-active": "false", "aria-pressed": "false" });
       const media = el("span", "ev-panel-media");
-      const video = el("video", null, { muted: "", playsinline: "", preload: "none", poster: st.poster, tabindex: "-1", "aria-hidden": "true" });
+      const video = el("video", null, { muted: "", playsinline: "", preload: "none", tabindex: "-1", "aria-hidden": "true" });
       video.muted = true;
       video.src = PERCEPTION.clip;
       const bar = el("span", "ev-panel-bar");
@@ -454,7 +472,11 @@
     bToggle.addEventListener("click", () => { wantsPlayback = !wantsPlayback; sync(); });
     bNext.addEventListener("click", () => select(index + 1));
     bRestart.addEventListener("click", () => { wantsPlayback = true; select(0); });
-    inView(wrap, (on) => { visible = on; sync(); });
+    inView(wrap, (on) => {
+      visible = on;
+      if (on) panels.forEach(p => { if (!p.video.poster) p.video.poster = p.st.poster; });
+      sync();
+    });
     doc.addEventListener("visibilitychange", sync);
     window.addEventListener("languagechange", () => {
       panels.forEach((p) => p.node.setAttribute("aria-label", pick(p.st.zh, p.st.en)));
@@ -505,7 +527,7 @@
     /* centre: real model */
     const view = el("div", "ev-hw-view", { "data-state": "idle" });
     const canvas = el("canvas", null, { tabindex: "0", "aria-label": "G1 model, drag to orbit" });
-    const fallback = el("img", "ev-hw-fallback", { src: "assets/instrument/g1-poster.png", alt: "G1 humanoid with Inspire FTP hands", loading: "lazy", decoding: "async" });
+    const fallback = el("img", "ev-hw-fallback", { alt: "G1 humanoid with Inspire FTP hands", loading: "lazy", decoding: "async" });
     const status = el("div", "ev-hw-status");
     view.append(fallback, canvas, status);
 
