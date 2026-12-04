@@ -204,73 +204,17 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * simulation replay: lazy mount of the original sim.js + take pills
+   * Simulation replay selection. The deferred player reads the latest selection on mount.
    * ------------------------------------------------------------------ */
   const viewer = doc.getElementById("sim-viewer");
   const takeButtons = [...doc.querySelectorAll("[data-take]")];
-  let take = "handover";
-  let simReady = false;
-  let simLoading = false;
-
-  const syncTakes = () => {
-    for (const button of takeButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.take === take));
-    }
-  };
-
-  const fireTake = () => {
-    window.dispatchEvent(new CustomEvent("dispatch-take", { detail: { take } }));
-  };
-
-  const loadScript = (src) => new Promise((resolve, reject) => {
-    const script = doc.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.onload = () => resolve(script);
-    script.onerror = () => reject(new Error("failed: " + src));
-    doc.body.appendChild(script);
-  });
-
-  async function mountSim() {
-    if (simReady || simLoading || !viewer) return;
-    simLoading = true;
-    viewer.dataset.state = "loading";
-    try {
-      await loadScript("./assets/sim/disposal-data.js");
-      await loadScript("./sim.js");
-      simReady = true;
-      viewer.dataset.state = "ready";
-      fireTake();
-    } catch (error) {
-      viewer.dataset.state = "error";
-      console.error(error);
-    } finally {
-      simLoading = false;
-    }
-  }
-
   for (const button of takeButtons) {
     button.addEventListener("click", () => {
-      take = button.dataset.take;
-      syncTakes();
-      if (simReady) fireTake();
-      else mountSim();
+      const take = button.dataset.take;
+      viewer.dataset.takeInitial = take;
+      for (const option of takeButtons) option.setAttribute("aria-pressed", String(option === button));
+      window.dispatchEvent(new CustomEvent("dispatch-take", { detail: { take } }));
     });
-  }
-  syncTakes();
-
-  if (viewer) {
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          mountSim();
-        }
-      }, { rootMargin: "600px 0px" });
-      observer.observe(viewer);
-    } else {
-      mountSim();
-    }
   }
 
   /* ------------------------------------------------------------------ *
