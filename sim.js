@@ -6,8 +6,8 @@ const scriptURL = document.currentScript?.src || document.baseURI;
 const handoverInstruction = ["把桌上的蓝盖水瓶递给坐在沙发上的医生。", "Bring the blue-cap bottle to the doctor seated on the sofa."];
 const disposalInstruction = ["把桌上的蓝盖水瓶投进白柱旁的回收桶。", "Put the blue-cap bottle from the table into the recycling bin by the white pillar."];
 const getLanguage = () => document.documentElement.lang.toLowerCase().startsWith("zh") ? 0 : 1;
-let activeTake = "disposal";
-let dispose = mountReplay(root, window.humanoidDisposalReplay);
+let activeTake = root.dataset.takeInitial || "disposal";
+let dispose = mountReplay(root, activeTake === "disposal" ? window.humanoidDisposalReplay : null);
 window.addEventListener("dispatch-take", ({detail}) => {
   if (activeTake === detail.take) return;
   dispose();
@@ -197,6 +197,8 @@ function mountReplay(root, disposal) {
   let rate = 1;
   let playing = false;
   let connected = false;
+  let sensorsConnected = false;
+  let lastPaint = -Infinity;
   let pendingSeek = false;
   let showError = false;
   let frame = 0;
@@ -276,7 +278,9 @@ function mountReplay(root, disposal) {
   function attachMain() {
     pendingSeek = true;
     main.poster = file(cameras[angle][0], "webp");
-    main.src = file(cameras[angle][0], "mp4");
+    const source = new URL(file(cameras[angle][0], "mp4"));
+    source.search = new URL(scriptURL).search;
+    main.src = source.href;
     main.playbackRate = rate;
   }
 
@@ -285,6 +289,11 @@ function mountReplay(root, disposal) {
     connected = true;
     main.preload = "metadata";
     attachMain();
+  }
+
+  function connectSensors() {
+    if (sensorsConnected || scope.signal.aborted) return;
+    sensorsConnected = true;
     for (const [name, node] of sensors) {
       node.preload = "metadata";
       node.src = file(name, "mp4");
@@ -293,10 +302,10 @@ function mountReplay(root, disposal) {
 
   function syncSensors(force = false) {
     for (const [, node] of sensors) {
-      node.playbackRate = rate;
-      if (node.readyState < 1) continue;
+      if (node.playbackRate !== rate) node.playbackRate = rate;
+      if (node.readyState < 1 || node.seeking) continue;
       const target = Math.min(time, node.duration);
-      if (force || Math.abs(node.currentTime - target) > 0.16) node.currentTime = target;
+      if (Math.abs(node.currentTime - target) > (force ? 0.04 : 0.24)) node.currentTime = target;
       if (playing && !main.paused && !main.seeking && node.paused && !atEnd()) node.play().catch(() => {});
       if ((!playing || main.paused || main.seeking) && !node.paused) node.pause();
     }
@@ -311,7 +320,7 @@ function mountReplay(root, disposal) {
     paint();
   }
 
-  function loop() {
+  function loop(now) {
     frame = 0;
     if (!playing) return;
     if (!pendingSeek && !main.seeking) {
@@ -322,23 +331,26 @@ function mountReplay(root, disposal) {
         seek(stop);
         return;
       }
-      syncSensors();
-      paint();
+      if (now - lastPaint >= 80) {
+        syncSensors();
+        paint();
+        lastPaint = now;
+      }
     }
     frame = requestAnimationFrame(loop);
   }
 
   function start() {
-    if (!playing || pendingSeek || main.readyState < 1 || !main.paused) return;
+    if (!playing || !main.paused) return;
     main.play().then(() => {
-      if (!playing) {
+      if (scope.signal.aborted || !playing) {
         main.pause();
         return;
       }
       syncSensors();
       if (!frame) frame = requestAnimationFrame(loop);
     }).catch((error) => {
-      if (error.name === "AbortError") return;
+      if (scope.signal.aborted || error.name === "AbortError") return;
       pause();
       showError = true;
       paint();
@@ -489,29 +501,25 @@ function mountReplay(root, disposal) {
   main.addEventListener("loadedmetadata", () => {
     pendingSeek = false;
     main.playbackRate = rate;
-    main.currentTime = Math.min(time, main.duration);
+    if (time > 0) main.currentTime = Math.min(time, main.duration);
     start();
-  });
+  }, bindings);
+  main.addEventListener("playing", connectSensors, bindings);
   main.addEventListener("seeked", () => {
+    connectSensors();
     syncSensors(true);
     paint();
-  });
-  main.addEventListener("timeupdate", () => {
-    if (!pendingSeek && !main.seeking && playing) {
-      time = main.currentTime;
-      paint();
-    }
-  });
+  }, bindings);
   main.addEventListener("ended", () => {
     time = end;
     pause();
-  });
+  }, bindings);
   main.addEventListener("error", () => {
     pendingSeek = false;
     showError = true;
     pause();
-  });
-  for (const [, node] of sensors) node.addEventListener("loadedmetadata", () => syncSensors(true));
+  }, bindings);
+  for (const [, node] of sensors) node.addEventListener("loadedmetadata", () => syncSensors(true), bindings);
 
   play.addEventListener("click", togglePlayback);
   for (const button of chapterButtons) button.addEventListener("click", () => seek(chapters[Number(button.dataset.chapter)].start));
@@ -604,6 +612,11 @@ function mountReplay(root, disposal) {
     scope.abort();
     observer?.disconnect();
     pause();
+    for (const node of [main, ...sensors.map(([, video]) => video)]) {
+      if (!node.hasAttribute("src")) continue;
+      node.removeAttribute("src");
+      node.load();
+    }
   };
 }
 
