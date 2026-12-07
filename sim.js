@@ -6,7 +6,8 @@ const scriptURL = document.currentScript?.src || document.baseURI;
 const handoverInstruction = ["把桌上的蓝盖水瓶递给坐在沙发上的医生。", "Bring the blue-cap bottle to the doctor seated on the sofa."];
 const disposalInstruction = ["把桌上的蓝盖水瓶投进白柱旁的回收桶。", "Put the blue-cap bottle from the table into the recycling bin by the white pillar."];
 const getLanguage = () => document.documentElement.lang.toLowerCase().startsWith("zh") ? 0 : 1;
-let compactStream = true;
+const connection = navigator.connection;
+let compactStream = Boolean(connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType));
 let activeTake = root.dataset.takeInitial || "disposal";
 let dispose = mountReplay(root, activeTake === "disposal" ? window.humanoidDisposalReplay : null);
 window.addEventListener("dispatch-take", ({detail}) => {
@@ -58,7 +59,7 @@ function mountReplay(root, disposal) {
     expand: ["全屏", "Fullscreen"],
     collapse: ["退出全屏", "Exit fullscreen"],
     compact: ["流畅", "Lite"],
-    detailed: ["清晰", "Detail"],
+    detailed: ["高清 720p", "HD 720p"],
     useCompact: ["切换到流畅画质", "Switch to lower bandwidth"],
     useDetailed: ["切换到清晰画质", "Switch to higher detail"],
     speed: ["调整播放速度", "Change playback speed"],
@@ -82,7 +83,7 @@ function mountReplay(root, disposal) {
     collapse: '<path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/>'
   };
   const icon = (name) => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
-  const file = (name, ext) => new URL(`./assets/sim/${name}.${ext}`, scriptURL).href;
+  const file = (name, ext) => new URL(`./assets/sim/${name}.${ext}${ext === "mp4" ? "?v=hd720" : ""}`, scriptURL).href;
   const button = (id, graphic) => `<button type="button" data-label="${id}" class="sv-icon sv-${id}">${icon(graphic)}</button>`;
 
   root.innerHTML = `
@@ -324,7 +325,13 @@ function mountReplay(root, disposal) {
     // The two sensor frames occupy the right fifth of each encoded frame.
     const width = main.videoWidth / 5;
     const height = width * 9 / 16;
-    sensorViews.forEach((ctx, i) => ctx?.drawImage(main, width * 4, i * height, width, height, 0, 0, 192, 108));
+    sensorViews.forEach((ctx, i) => {
+      if (!ctx) return;
+      const canvas = ctx.canvas;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      ctx.drawImage(main, width * 4, i * height, width, height, 0, 0, width, height);
+    });
   }
 
   function nextFrame() {
