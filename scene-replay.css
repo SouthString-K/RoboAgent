@@ -1,0 +1,176 @@
+/* scene-replay.css — atlas-iso.js 的“录像对照”小放映画幅（由 atlas-iso.js 动态引入） */
+.site-model-tools [data-iso-act="replay"] {
+  border-color: var(--cinnabar);
+  color: var(--cinnabar);
+}
+.site-model-tools [data-iso-act="replay"][aria-pressed="true"] {
+  background: var(--cinnabar);
+  border-color: var(--cinnabar);
+  color: var(--paper);
+}
+.site-model-tools [data-iso-act="play"][disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.site-replay {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: start;
+  margin: 12px 0 0;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.site-replay[hidden] {
+  display: none;
+}
+.site-replay-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 200px;
+  background: #141312;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+.site-replay-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #141312;
+}
+.site-replay-badge {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  margin: 0;
+  padding: 2px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #f4f1ea;
+  background: rgba(20, 19, 18, 0.74);
+  pointer-events: none;
+}
+.site-replay-deck {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.site-replay-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.site-replay-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.site-replay-clock {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.site-replay-phase {
+  font-size: 13px;
+  color: var(--cinnabar);
+  font-weight: 600;
+}
+.site-replay-ruler {
+  position: relative;
+  height: 30px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.site-replay-ruler:focus-visible {
+  outline: 2px solid var(--cinnabar);
+  outline-offset: 1px;
+}
+.site-replay-bands {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+}
+.site-replay-bands span {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  padding: 2px 3px;
+  border-right: 1px solid rgba(30, 29, 27, 0.22);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.site-replay-bands span[data-phase="grasp"],
+.site-replay-bands span[data-phase="carry"],
+.site-replay-bands span[data-phase="handover"] {
+  background: rgba(163, 40, 41, 0.13);
+  color: var(--ink);
+}
+.site-replay-head {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cinnabar);
+  pointer-events: none;
+}
+.site-replay-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.site-replay button {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  padding: 5px 11px;
+  min-height: 32px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.site-replay button:hover {
+  border-color: var(--ink);
+}
+.site-replay button[data-role="close"] {
+  margin-left: auto;
+  border-color: var(--ink);
+}
+.site-replay-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .site-replay {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+  }
+  .site-replay-screen {
+    max-height: 170px;
+  }
+  .site-replay button {
+    min-height: 38px;
+  }
+  .site-replay button[data-role="close"] {
+    margin-left: 0;
+  }
+}

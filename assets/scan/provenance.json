@@ -1,0 +1,186 @@
+{
+  "mission": {
+    "video": "mission-scan.mp4",
+    "poster": "mission-scan.webp",
+    "width": 960,
+    "height": 540,
+    "frames": 1434,
+    "fps": 25,
+    "durationSeconds": 57.36,
+    "recording": "Agent_system/logs/reconstructed_office_demo/坐姿递水拍摄工程.zip",
+    "method": "Replay the recorded MuJoCo actor poses and simulation lighting. Bake depth-matched RGB samples from inspected registered photographs into static world coordinates. Apply them only to the named mesh surfaces. The corridor and background furniture use the simulation materials.",
+    "surfaceSources": [
+      {
+        "surface": "Pickup desk tabletop and exposed edge",
+        "frames": [
+          {
+            "registeredIndex": 1738,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_002251.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_002251.png"
+          },
+          {
+            "registeredIndex": 1670,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_001775.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_001775.png"
+          },
+          {
+            "registeredIndex": 1727,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_002174.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_002174.png"
+          },
+          {
+            "registeredIndex": 1708,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_002041.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_002041.png"
+          },
+          {
+            "registeredIndex": 1852,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_003049.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_003049.png"
+          },
+          {
+            "registeredIndex": 1715,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_002090.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_002090.png"
+          },
+          {
+            "registeredIndex": 1851,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_003042.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_003042.png"
+          },
+          {
+            "registeredIndex": 1664,
+            "area": "arena05_06",
+            "rgb": "concept_official/data/area02_j56/dataset/rgb/a06_001733.png",
+            "depth": "concept_official/data/area02_j56/dataset/depth/a06_001733.png"
+          }
+        ]
+      },
+      {
+        "surface": "Recipient sofa upholstery and cushions",
+        "frames": [
+          {
+            "registeredIndex": 520,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_001488.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_001488.png"
+          },
+          {
+            "registeredIndex": 141,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000750.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000750.png"
+          },
+          {
+            "registeredIndex": 142,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000755.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000755.png"
+          },
+          {
+            "registeredIndex": 667,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_002969.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_002969.png"
+          },
+          {
+            "registeredIndex": 665,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_002949.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_002949.png"
+          },
+          {
+            "registeredIndex": 663,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_002929.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_002929.png"
+          },
+          {
+            "registeredIndex": 664,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_002940.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_002940.png"
+          },
+          {
+            "registeredIndex": 671,
+            "area": "arena02",
+            "rgb": "concept_official/data/arena02_office/dataset/rgb/a02_003008.png",
+            "depth": "concept_official/data/arena02_office/dataset/depth/a02_003008.png"
+          }
+        ]
+      },
+      {
+        "surface": "Coffee table stone top",
+        "frames": [
+          {
+            "registeredIndex": 5,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000070.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000070.png"
+          },
+          {
+            "registeredIndex": 41,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000250.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000250.png"
+          },
+          {
+            "registeredIndex": 52,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000305.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000305.png"
+          },
+          {
+            "registeredIndex": 39,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000240.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000240.png"
+          },
+          {
+            "registeredIndex": 37,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000230.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000230.png"
+          },
+          {
+            "registeredIndex": 45,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000270.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000270.png"
+          },
+          {
+            "registeredIndex": 38,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000235.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000235.png"
+          },
+          {
+            "registeredIndex": 35,
+            "area": "arena03",
+            "rgb": "concept_official/data/arena03_exp_depthcal/dataset/rgb/000220.png",
+            "depth": "concept_official/data/arena03_exp_depthcal/dataset/depth/000220.png"
+          }
+        ]
+      }
+    ]
+  },
+  "exploration": {
+    "area": "Arena 06 west office",
+    "source": "concept_official/data/arena06_part1/rgbd",
+    "rgb": "exploration-rgb.mp4",
+    "depth": "exploration-depth.mp4",
+    "firstCapture": "rgb/001083.png",
+    "lastCapture": "rgb/001214.png",
+    "frames": 132,
+    "fps": 15,
+    "durationSeconds": 8.8,
+    "note": "A continuous real RGB-D recording. Each RGB frame was screened for people, and the selected interval was visually reviewed. Depth uses a false-color scale."
+  }
+}

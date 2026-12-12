@@ -1,0 +1,401 @@
+{
+ "version": 2,
+ "units": "metres",
+ "parts": [
+  {
+   "name": "body",
+   "file": "g1-body.bin",
+   "bytes": 3065720,
+   "triangles": 188436,
+   "vertices": 88012
+  },
+  {
+   "name": "head",
+   "file": "g1-head.bin",
+   "bytes": 135736,
+   "triangles": 12662,
+   "vertices": 6324
+  },
+  {
+   "name": "hands",
+   "file": "g1-hands.bin",
+   "bytes": 2678908,
+   "triangles": 163257,
+   "vertices": 77181
+  }
+ ],
+ "materials": [
+  "g1_titanium",
+  "g1_carbon",
+  "ftp_shell",
+  "ftp_tactile",
+  "ftp_joint",
+  "d435_bracket",
+  "d435_silver",
+  "d435_glass",
+  "d435_lens",
+  "fastener_steel",
+  "d435_cable",
+  "d455_bracket",
+  "d455_rubber",
+  "d455_housing",
+  "d455_glass",
+  "d455_optics"
+ ],
+ "focus": {
+  "head": {
+   "min": [
+    -0.06611,
+    -0.07751,
+    1.11427
+   ],
+   "max": [
+    0.07424,
+    0.07808,
+    1.32007
+   ]
+  },
+  "hand": {
+   "min": [
+    -0.01439,
+    -0.29897,
+    0.45407
+   ],
+   "max": [
+    0.12298,
+    -0.14948,
+    0.69745
+   ]
+  },
+  "body": null
+ },
+ "bounds": {
+  "min": [
+   -0.09126,
+   -0.29897,
+   -0.00205
+  ],
+  "max": [
+   0.39476,
+   0.33869,
+   1.32007
+  ]
+ },
+ "source": {
+  "urdf": "g1_29dof_rev_1_0_with_inspire_hand_FTP.urdf",
+  "urdfSha256": "63097d7366e1903b595c6adbdb187b205f5c1b1189088ca5aea32d25622415cb",
+  "assembly": "vla_manip.sim.manip_world.build_manip_world robot part (_robot_spec(fingers=True, visual=True) + add_d435 + _add_g1_materials + _add_wrist_cameras + _add_head_camera_optics + _add_chest_d455_assembly)",
+  "pose": {
+   "stance": "a_sim/data/stance.json",
+   "leftArm": "manip_world.LEFT_ARM_LOCK_Q",
+   "rightHand": "manip_env.HAND_OPEN",
+   "leftHandClosure": 0.12
+  },
+  "handSourceMeshes": {
+   "left": {
+    "left_base_link": {
+     "body": "left_wrist_yaw_link",
+     "geom": "",
+     "mesh": "left_base_link"
+    },
+    "left_index_1": {
+     "body": "left_index_1",
+     "geom": "",
+     "mesh": "left_index_1"
+    },
+    "left_index_2": {
+     "body": "left_index_2",
+     "geom": "",
+     "mesh": "left_index_2"
+    },
+    "left_index_force_sensor_1": {
+     "body": "left_index_1",
+     "geom": "",
+     "mesh": "left_index_force_sensor_1"
+    },
+    "left_index_force_sensor_2": {
+     "body": "left_index_2",
+     "geom": "",
+     "mesh": "left_index_force_sensor_2"
+    },
+    "left_index_force_sensor_3": {
+     "body": "left_index_2",
+     "geom": "",
+     "mesh": "left_index_force_sensor_3"
+    },
+    "left_little_1": {
+     "body": "left_little_1",
+     "geom": "",
+     "mesh": "left_little_1"
+    },
+    "left_little_2": {
+     "body": "left_little_2",
+     "geom": "",
+     "mesh": "left_little_2"
+    },
+    "left_little_force_sensor_1": {
+     "body": "left_little_1",
+     "geom": "",
+     "mesh": "left_little_force_sensor_1"
+    },
+    "left_little_force_sensor_2": {
+     "body": "left_little_2",
+     "geom": "",
+     "mesh": "left_little_force_sensor_2"
+    },
+    "left_little_force_sensor_3": {
+     "body": "left_little_2",
+     "geom": "",
+     "mesh": "left_little_force_sensor_3"
+    },
+    "left_middle_1": {
+     "body": "left_middle_1",
+     "geom": "",
+     "mesh": "left_middle_1"
+    },
+    "left_middle_2": {
+     "body": "left_middle_2",
+     "geom": "",
+     "mesh": "left_middle_2"
+    },
+    "left_middle_force_sensor_1": {
+     "body": "left_middle_1",
+     "geom": "",
+     "mesh": "left_middle_force_sensor_1"
+    },
+    "left_middle_force_sensor_2": {
+     "body": "left_middle_2",
+     "geom": "",
+     "mesh": "left_middle_force_sensor_2"
+    },
+    "left_middle_force_sensor_3": {
+     "body": "left_middle_2",
+     "geom": "",
+     "mesh": "left_middle_force_sensor_3"
+    },
+    "left_palm_force_sensor": {
+     "body": "left_wrist_yaw_link",
+     "geom": "",
+     "mesh": "left_palm_force_sensor"
+    },
+    "left_ring_1": {
+     "body": "left_ring_1",
+     "geom": "",
+     "mesh": "left_ring_1"
+    },
+    "left_ring_2": {
+     "body": "left_ring_2",
+     "geom": "",
+     "mesh": "left_ring_2"
+    },
+    "left_ring_force_sensor_1": {
+     "body": "left_ring_1",
+     "geom": "",
+     "mesh": "left_ring_force_sensor_1"
+    },
+    "left_ring_force_sensor_2": {
+     "body": "left_ring_2",
+     "geom": "",
+     "mesh": "left_ring_force_sensor_2"
+    },
+    "left_ring_force_sensor_3": {
+     "body": "left_ring_2",
+     "geom": "",
+     "mesh": "left_ring_force_sensor_3"
+    },
+    "left_thumb_1": {
+     "body": "left_thumb_1",
+     "geom": "",
+     "mesh": "left_thumb_1"
+    },
+    "left_thumb_2": {
+     "body": "left_thumb_2",
+     "geom": "",
+     "mesh": "left_thumb_2"
+    },
+    "left_thumb_3": {
+     "body": "left_thumb_3",
+     "geom": "",
+     "mesh": "left_thumb_3"
+    },
+    "left_thumb_4": {
+     "body": "left_thumb_4",
+     "geom": "",
+     "mesh": "left_thumb_4"
+    },
+    "left_thumb_force_sensor_1": {
+     "body": "left_thumb_2",
+     "geom": "",
+     "mesh": "left_thumb_force_sensor_1"
+    },
+    "left_thumb_force_sensor_2": {
+     "body": "left_thumb_3",
+     "geom": "",
+     "mesh": "left_thumb_force_sensor_2"
+    },
+    "left_thumb_force_sensor_3": {
+     "body": "left_thumb_4",
+     "geom": "",
+     "mesh": "left_thumb_force_sensor_3"
+    },
+    "left_thumb_force_sensor_4": {
+     "body": "left_thumb_4",
+     "geom": "",
+     "mesh": "left_thumb_force_sensor_4"
+    }
+   },
+   "right": {
+    "right_base_link": {
+     "body": "right_wrist_yaw_link",
+     "geom": "",
+     "mesh": "right_base_link"
+    },
+    "right_index_1": {
+     "body": "right_index_1",
+     "geom": "",
+     "mesh": "right_index_1"
+    },
+    "right_index_2": {
+     "body": "right_index_2",
+     "geom": "",
+     "mesh": "right_index_2"
+    },
+    "right_index_force_sensor_1": {
+     "body": "right_index_1",
+     "geom": "",
+     "mesh": "right_index_force_sensor_1"
+    },
+    "right_index_force_sensor_2": {
+     "body": "right_index_2",
+     "geom": "",
+     "mesh": "right_index_force_sensor_2"
+    },
+    "right_index_force_sensor_3": {
+     "body": "right_index_2",
+     "geom": "",
+     "mesh": "right_index_force_sensor_3"
+    },
+    "right_little_1": {
+     "body": "right_little_1",
+     "geom": "",
+     "mesh": "right_little_1"
+    },
+    "right_little_2": {
+     "body": "right_little_2",
+     "geom": "",
+     "mesh": "right_little_2"
+    },
+    "right_little_force_sensor_1": {
+     "body": "right_little_1",
+     "geom": "",
+     "mesh": "right_little_force_sensor_1"
+    },
+    "right_little_force_sensor_2": {
+     "body": "right_little_2",
+     "geom": "",
+     "mesh": "right_little_force_sensor_2"
+    },
+    "right_little_force_sensor_3": {
+     "body": "right_little_2",
+     "geom": "",
+     "mesh": "right_little_force_sensor_3"
+    },
+    "right_middle_1": {
+     "body": "right_middle_1",
+     "geom": "",
+     "mesh": "right_middle_1"
+    },
+    "right_middle_2": {
+     "body": "right_middle_2",
+     "geom": "",
+     "mesh": "right_middle_2"
+    },
+    "right_middle_force_sensor_1": {
+     "body": "right_middle_1",
+     "geom": "",
+     "mesh": "right_middle_force_sensor_1"
+    },
+    "right_middle_force_sensor_2": {
+     "body": "right_middle_2",
+     "geom": "",
+     "mesh": "right_middle_force_sensor_2"
+    },
+    "right_middle_force_sensor_3": {
+     "body": "right_middle_2",
+     "geom": "",
+     "mesh": "right_middle_force_sensor_3"
+    },
+    "right_palm_force_sensor": {
+     "body": "right_wrist_yaw_link",
+     "geom": "",
+     "mesh": "right_palm_force_sensor"
+    },
+    "right_ring_1": {
+     "body": "right_ring_1",
+     "geom": "",
+     "mesh": "right_ring_1"
+    },
+    "right_ring_2": {
+     "body": "right_ring_2",
+     "geom": "",
+     "mesh": "right_ring_2"
+    },
+    "right_ring_force_sensor_1": {
+     "body": "right_ring_1",
+     "geom": "",
+     "mesh": "right_ring_force_sensor_1"
+    },
+    "right_ring_force_sensor_2": {
+     "body": "right_ring_2",
+     "geom": "",
+     "mesh": "right_ring_force_sensor_2"
+    },
+    "right_ring_force_sensor_3": {
+     "body": "right_ring_2",
+     "geom": "",
+     "mesh": "right_ring_force_sensor_3"
+    },
+    "right_thumb_1": {
+     "body": "right_thumb_1",
+     "geom": "",
+     "mesh": "right_thumb_1"
+    },
+    "right_thumb_2": {
+     "body": "right_thumb_2",
+     "geom": "",
+     "mesh": "right_thumb_2"
+    },
+    "right_thumb_3": {
+     "body": "right_thumb_3",
+     "geom": "",
+     "mesh": "right_thumb_3"
+    },
+    "right_thumb_4": {
+     "body": "right_thumb_4",
+     "geom": "",
+     "mesh": "right_thumb_4"
+    },
+    "right_thumb_force_sensor_1": {
+     "body": "right_thumb_2",
+     "geom": "",
+     "mesh": "right_thumb_force_sensor_1"
+    },
+    "right_thumb_force_sensor_2": {
+     "body": "right_thumb_3",
+     "geom": "",
+     "mesh": "right_thumb_force_sensor_2"
+    },
+    "right_thumb_force_sensor_3": {
+     "body": "right_thumb_4",
+     "geom": "",
+     "mesh": "right_thumb_force_sensor_3"
+    },
+    "right_thumb_force_sensor_4": {
+     "body": "right_thumb_4",
+     "geom": "",
+     "mesh": "right_thumb_force_sensor_4"
+    }
+   }
+  }
+ }
+}

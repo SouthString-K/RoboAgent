@@ -1,0 +1,458 @@
+/* instrument.css — 首屏封面：任务画面 / 3D 观察（仅作用于 #cover） */
+#cover {
+  --cover-paper: #f4f1ea;
+  --cover-ink: #1e1d1b;
+  --cover-red: #a32829;
+  --cover-line: #d6d0c3;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(296px, 24vw, 344px);
+  align-items: stretch;
+  background: var(--cover-paper);
+  border-bottom: 1px solid var(--cover-ink);
+}
+
+/* ---------- 主画幅 ---------- */
+#cover .cover-main {
+  position: relative;
+  min-height: clamp(480px, calc(100svh - 58px), 860px);
+  background: #141312;
+  overflow: visible;
+}
+#cover figure.teaser,
+#cover .teaser.wide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+#cover .teaser .hero-still,
+#cover figure.teaser img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+}
+#cover-stage[data-show="model"] figure.teaser {
+  visibility: hidden;
+}
+#cover .cover-model {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #171614;
+}
+#cover .cover-model[data-state="loading"],
+#cover .cover-model[data-state="error"] {
+  background: rgba(20, 19, 18, 0.42);
+}
+#cover #g1-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  outline-offset: -4px;
+}
+#cover .cover-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: min(430px, 82%);
+  padding: 12px 16px;
+  background: var(--cover-paper);
+  border: 1px solid var(--cover-ink);
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-align: center;
+  z-index: 3;
+}
+#cover-stage[data-mode="model"] .cover-model[data-state="ready"] .cover-status {
+  bottom: 12px;
+}
+#cover .cover-model[data-state="ready"] .cover-status {
+  top: auto;
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  transform: none;
+  width: auto;
+  max-width: 260px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+#cover #g1-reset,
+#cover #g1-view-reset {
+  position: absolute;
+  left: clamp(16px, 3vw, 44px);
+  top: clamp(54px, 5.6vw, 68px);
+  z-index: 3;
+  padding: 6px 12px;
+  border: 1px solid var(--cover-ink);
+  background: var(--cover-paper);
+  font-size: 12.5px;
+}
+#cover #g1-reset:hover,
+#cover #g1-view-reset:hover {
+  border-color: var(--cover-red);
+  color: var(--cover-red);
+}
+#cover .cover-model:not([data-state="ready"]) #g1-view-reset {
+  display: none;
+}
+
+/* ---------- 模式开关 ---------- */
+#cover .cover-switch {
+  position: absolute;
+  top: clamp(14px, 1.8vw, 26px);
+  right: clamp(16px, 3vw, 44px);
+  z-index: 5;
+  display: flex;
+  background: var(--cover-paper);
+  border: 1px solid var(--cover-ink);
+}
+#cover .cover-switch button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  background: none;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  color: var(--cover-ink);
+}
+#cover .cover-switch button + button {
+  border-left: 1px solid var(--cover-ink);
+}
+#cover .cover-switch button:hover {
+  color: var(--cover-red);
+}
+#cover .cover-switch button[aria-pressed="true"] {
+  background: var(--cover-ink);
+  color: var(--cover-paper);
+}
+#cover .cover-caption {
+  position: absolute;
+  top: clamp(14px, 1.8vw, 26px);
+  left: clamp(16px, 3vw, 44px);
+  z-index: 4;
+  margin: 0;
+  padding: 7px 11px;
+  background: var(--cover-paper);
+  border: 1px solid var(--cover-ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- 刊名版块（错位压在画幅左下） ---------- */
+#cover .paper-title {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 4;
+  width: min(660px, 76%);
+  max-width: none;
+  margin: 0;
+  padding: 20px 34px 22px clamp(20px, 3vw, 44px);
+  background: var(--cover-paper);
+  border-top: 1px solid var(--cover-ink);
+  border-right: 1px solid var(--cover-ink);
+  text-align: left;
+}
+#cover .paper-title h1 {
+  font-size: clamp(38px, 4.6vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+#cover .paper-title h1 b {
+  color: var(--cover-red);
+}
+#cover .paper-title h1 span {
+  margin-top: 0.34em;
+  font-size: 0.3em;
+  line-height: 1.4;
+  max-width: 24em;
+}
+#cover .paper-title .parallel-title {
+  margin: 12px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+#cover-stage[data-mode="model"] .cover-model {
+  inset: 0 0 var(--cover-strip, 56px) 0;
+}
+#cover-stage[data-mode="model"] .paper-title {
+  left: 0;
+  right: 0;
+  width: auto;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 12px clamp(20px, 3vw, 44px) 14px;
+  border-right: 0;
+}
+#cover-stage[data-mode="model"] .paper-title h1 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.25;
+}
+#cover-stage[data-mode="model"] .paper-title h1 span {
+  display: block;
+  margin: 0;
+  max-width: none;
+  font-size: 0.78em;
+}
+#cover-stage[data-mode="model"] .paper-title .parallel-title {
+  display: none;
+}
+
+/* ---------- 检查区域 ---------- */
+#cover .cover-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(18px, 2vw, 26px) clamp(18px, 1.8vw, 26px) 22px;
+  border-left: 1px solid var(--cover-ink);
+  background: var(--cover-paper);
+}
+#cover .rail-eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cover-red);
+}
+#cover .rail-views {
+  display: grid;
+  border-top: 1px solid var(--cover-ink);
+}
+#cover .rail-views button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--cover-line);
+  background: none;
+  text-align: left;
+}
+#cover .rail-views button:hover {
+  border-bottom-color: var(--cover-ink);
+}
+#cover .rail-views button[aria-pressed="true"] {
+  border-bottom-color: var(--cover-ink);
+}
+#cover .rail-view-name {
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.2;
+}
+#cover .rail-views button[aria-pressed="true"] .rail-view-name {
+  color: var(--cover-red);
+}
+#cover .rail-view-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+#cover .rail-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+#cover .rail-fig {
+  margin: 0;
+}
+#cover .rail-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--cover-ink);
+  border-radius: 0;
+}
+#cover .rail-fig figcaption {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+#cover .rail-panel p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+#cover .rail-clips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#cover .rail-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#cover .rail-act {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--cover-ink);
+  background: var(--cover-ink);
+  color: var(--cover-paper);
+  font-size: 13px;
+  text-align: left;
+}
+#cover .rail-act:hover {
+  background: var(--cover-red);
+  border-color: var(--cover-red);
+  color: var(--cover-paper);
+}
+#cover .rail-foot {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--cover-line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 900px) {
+  #cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #cover,
+  #cover .cover-main,
+  #cover .cover-rail {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #cover .cover-main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #cover .cover-main {
+    overflow-x: clip;
+  }
+  #cover .cover-main > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* 主图排在标题之前：切换按钮压在图上，不与标题同行 */
+  #cover figure.teaser,
+  #cover .teaser.wide {
+    position: relative;
+    inset: auto;
+    order: 1;
+    height: clamp(320px, 58svh, 500px);
+  }
+  /* 原图人物在右侧：把取景窗口移到右四分之一，露出头、双肩与持瓶的手 */
+  #cover .teaser .hero-still,
+  #cover figure.teaser img {
+    object-position: 86% center;
+  }
+  #cover .cover-model,
+  #cover-stage[data-mode="model"] .cover-model {
+    inset: 0 0 auto 0;
+    width: 100%;
+    max-width: 100%;
+    height: clamp(320px, 58svh, 500px);
+  }
+  #cover .cover-switch {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    max-width: calc(100% - 24px);
+  }
+  #cover .cover-switch button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  #cover .cover-caption {
+    top: 12px;
+    bottom: auto;
+    left: auto;
+    right: 12px;
+    max-width: calc(100% - 24px);
+  }
+  #cover #g1-reset,
+  #cover #g1-view-reset {
+    top: 64px;
+    left: 12px;
+  }
+  #cover .cover-model[data-state="ready"] .cover-status {
+    right: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
+  }
+  #cover .cover-status {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+  }
+  #cover .paper-title,
+  #cover-stage[data-mode="model"] .paper-title {
+    position: static;
+    order: 2;
+    display: block;
+    width: auto;
+    padding: 18px 4.5% 20px;
+    border-right: 0;
+    border-top: 1px solid var(--cover-ink);
+  }
+  #cover .paper-title h1,
+  #cover-stage[data-mode="model"] .paper-title h1 {
+    display: block;
+    margin: 0;
+    font-size: clamp(32px, 9vw, 44px);
+  }
+  #cover .paper-title h1 span,
+  #cover-stage[data-mode="model"] .paper-title h1 span {
+    display: block;
+    margin-top: 0.34em;
+    max-width: 100%;
+    font-size: 0.3em;
+  }
+  #cover .paper-title .parallel-title {
+    display: none;
+  }
+  #cover .cover-rail {
+    padding: 18px 4.5% 22px;
+    border-left: 0;
+    border-top: 1px solid var(--cover-ink);
+  }
+  #cover .rail-view-name {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cover *,
+  #cover *::before,
+  #cover *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

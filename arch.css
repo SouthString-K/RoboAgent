@@ -1,0 +1,215 @@
+:root{}
+#stack-content .arch{
+  --arch-a:#2ee6c8; --arch-b:#ffb020; --arch-c:#2997ff;
+  --arch-fg:#f5f5f7; --arch-dim:rgba(245,245,247,.62); --arch-line:rgba(245,245,247,.14);
+  --arch-bg:#000; --arch-ease:cubic-bezier(.22,.7,.3,1);
+  position:relative; isolation:isolate; background:var(--arch-bg); color:var(--arch-fg);
+  font-family:inherit; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  max-width:100%;
+}
+#stack-content .arch *{box-sizing:border-box}
+#stack-content .arch-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- layout ---------- */
+#stack-content .arch-grid{display:grid;grid-template-columns:minmax(200px,236px) minmax(0,1fr);gap:20px;align-items:start}
+#stack-content .arch-rail{display:flex;flex-direction:column;gap:10px;min-width:0}
+#stack-content .arch-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+#stack-content .arch-grid>*,#stack-content .arch-rail>*,#stack-content .arch-main>*{min-width:0}
+
+/* ---------- prompt ---------- */
+#stack-content .arch-prompt{display:flex;flex-direction:column;gap:8px;margin:0}
+#stack-content .arch-prompt-row{display:flex;gap:8px;align-items:stretch;min-width:0}
+#stack-content .arch-input{
+  flex:1 1 0;min-width:0;width:100%;height:38px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--arch-line);background:rgba(245,245,247,.06);color:var(--arch-fg);
+  font:inherit;font-size:14px;line-height:1;outline:none;transition:border-color .2s,background .2s;
+}
+#stack-content .arch-input::placeholder{color:rgba(245,245,247,.42)}
+#stack-content .arch-input:focus-visible{border-color:var(--arch-a);background:rgba(46,230,200,.08)}
+#stack-content .arch-go{
+  flex:0 0 auto;height:38px;padding:0 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+  background:var(--arch-a);color:#04110e;font:inherit;font-size:13px;font-weight:650;letter-spacing:.01em;
+  transition:transform .15s var(--arch-ease),filter .2s;
+}
+#stack-content .arch-go:hover{filter:brightness(1.08)}
+#stack-content .arch-go:active{transform:scale(.97)}
+#stack-content .arch-note{margin:0;font-size:11.5px;letter-spacing:.04em;color:rgba(245,245,247,.5);overflow-wrap:anywhere}
+
+/* ---------- observation tiles ---------- */
+#stack-content .arch-tile{margin:0;position:relative}
+#stack-content .arch-tile-in{
+  position:relative;overflow:hidden;border-radius:12px;background:#0b0b0d;
+  border:1px solid var(--arch-line);aspect-ratio:16/10;
+}
+#stack-content .arch-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  transform:scale(1.04);transition:transform 1.4s var(--arch-ease),filter .6s,opacity .5s}
+#stack-content .arch-tile::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:34%;pointer-events:none;border-radius:12px;
+  transform:translate3d(0,-110%,0);opacity:0;
+  background:linear-gradient(to bottom,rgba(41,151,255,0),rgba(41,151,255,.10) 78%,rgba(41,151,255,.46) 98%,rgba(41,151,255,0));
+}
+#stack-content .arch-tile.is-scan::after{opacity:1;animation:archSweep 2.6s linear infinite}
+#stack-content .arch-tile--rgb.is-scan::after{background:linear-gradient(to bottom,rgba(255,176,32,0),rgba(255,176,32,.09) 78%,rgba(255,176,32,.42) 98%,rgba(255,176,32,0))}
+#stack-content .arch-tile.is-scan .arch-tile-in{border-color:color-mix(in srgb,var(--arch-b) 60%,transparent)}
+#stack-content .arch-tile figcaption{
+  position:absolute;left:10px;bottom:8px;z-index:2;display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:600;letter-spacing:.02em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7);
+}
+#stack-content .arch-tile figcaption i{width:6px;height:6px;border-radius:50%;background:var(--arch-b)}
+#stack-content .arch-tile--depth figcaption i{background:var(--arch-c)}
+#stack-content .arch-tile-in::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,0) 52%);
+}
+@keyframes archSweep{from{transform:translate3d(0,-110%,0)}to{transform:translate3d(0,330%,0)}}
+
+/* ---------- figure stage ---------- */
+#stack-content .arch-stage{position:relative;width:100%;border-radius:14px;border:1px solid var(--arch-line);background:#000;overflow:hidden}
+#stack-content .arch-svg{display:block;width:100%;max-width:100%;height:auto;touch-action:pan-y}
+#stack-content .arch-svg text{font-family:inherit}
+
+#stack-content .arch-lane-bg{fill:rgba(245,245,247,.026);transition:fill .35s}
+#stack-content .arch-lane-bar{fill:var(--lc);opacity:.3;transition:opacity .35s}
+#stack-content .arch-lane.is-active .arch-lane-bg{fill:rgba(245,245,247,.055)}
+#stack-content .arch-lane.is-active .arch-lane-bar{opacity:1}
+#stack-content .arch-lane-chip{fill:var(--lc)}
+#stack-content .arch-lane-k{font-size:12px;font-weight:700;fill:#000}
+#stack-content .arch-lane-n{font-size:13px;font-weight:600;fill:rgba(245,245,247,.66);transition:fill .35s}
+#stack-content .arch-lane.is-active .arch-lane-n{fill:#fff}
+#stack-content .arch-lane-p{font-size:9.5px;fill:rgba(245,245,247,.4);letter-spacing:.01em}
+#stack-content .arch-lane-z{font-size:9.5px;fill:color-mix(in srgb,var(--arch-c) 70%,#fff);opacity:.8}
+
+#stack-content .arch-axis{stroke:rgba(245,245,247,.16);stroke-width:1}
+#stack-content .arch-tick{stroke:rgba(245,245,247,.2);stroke-width:1}
+#stack-content .arch-tick--major{stroke:rgba(245,245,247,.34)}
+#stack-content .arch-ax{font-size:10.5px;fill:rgba(245,245,247,.42);letter-spacing:.04em}
+
+/* persistent rails */
+#stack-content .arch-rail{stroke:var(--lc);stroke-opacity:.22;stroke-width:1.4}
+#stack-content .arch-rail-done{stroke:var(--lc);stroke-opacity:.5;stroke-width:1.4}
+#stack-content .arch-rail-flow{stroke:var(--lc);stroke-opacity:.9;stroke-width:1.4;stroke-dasharray:2 7;animation:archFlow 1s linear infinite}
+@keyframes archFlow{to{stroke-dashoffset:18}}
+
+/* steps on the rails */
+#stack-content .arch-step-seg{fill:var(--lc);opacity:.5;transition:opacity .3s}
+#stack-content .arch-step-dot{fill:#000;stroke:var(--lc);stroke-width:1.6;transition:fill .3s}
+#stack-content .arch-step-t{font-size:11px;fill:rgba(245,245,247,.62);transition:fill .3s}
+#stack-content .arch-step.is-past .arch-step-seg{opacity:.34}
+#stack-content .arch-step.is-past .arch-step-dot{fill:var(--lc);opacity:.6}
+#stack-content .arch-step.is-past .arch-step-t{fill:rgba(245,245,247,.4)}
+#stack-content .arch-step.is-future .arch-step-seg{opacity:.42;stroke:var(--lc);stroke-width:1;stroke-dasharray:3 4;fill:none}
+#stack-content .arch-step.is-future .arch-step-dot{opacity:.7}
+#stack-content .arch-step.is-future .arch-step-t{fill:rgba(245,245,247,.5)}
+#stack-content .arch-step.is-active .arch-step-seg{opacity:1;filter:url(#arch-glow)}
+#stack-content .arch-step.is-active .arch-step-dot{fill:var(--lc);stroke:#fff;stroke-width:1.4}
+#stack-content .arch-step.is-active .arch-step-t{fill:#fff;font-weight:650}
+
+/* handoffs */
+#stack-content .arch-con{fill:none;stroke:var(--lc);stroke-width:1.4;stroke-opacity:.4;stroke-dasharray:4 5;transition:stroke-opacity .3s,stroke-width .3s}
+#stack-content .arch-con-head{fill:var(--lc);opacity:.45}
+#stack-content .arch-con-lab{font-size:10.5px;font-weight:600;fill:var(--lc);opacity:.6}
+#stack-content .arch-con-g.is-past .arch-con{stroke-opacity:.24}
+#stack-content .arch-con-g.is-past .arch-con-head,#stack-content .arch-con-g.is-past .arch-con-lab{opacity:.3}
+#stack-content .arch-con-g.is-active .arch-con{stroke-opacity:1;stroke-width:2;stroke-dasharray:7 5;animation:archDash .9s linear infinite}
+#stack-content .arch-con-g.is-active .arch-con-head,#stack-content .arch-con-g.is-active .arch-con-lab{opacity:1}
+@keyframes archDash{to{stroke-dashoffset:-24}}
+
+/* recorded gait strip (lane B) */
+#stack-content .arch-poses{transition:opacity .4s}
+#stack-content .arch-strip-base{stroke:rgba(245,245,247,.12);stroke-width:1}
+#stack-content .arch-pose-now{fill:var(--arch-b)}
+#stack-content .arch-cap{font-size:11px;font-weight:600;fill:rgba(245,245,247,.66);letter-spacing:.02em}
+
+/* recorded joint curves (lane C) */
+#stack-content .arch-guide{stroke:rgba(245,245,247,.09);stroke-width:1}
+#stack-content .arch-curve{fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.92}
+#stack-content .arch-pt{stroke:#000;stroke-width:1.2}
+#stack-content .arch-legend{font-size:10.5px;fill:rgba(245,245,247,.66)}
+#stack-content .arch-legend-k{fill:rgba(245,245,247,.46)}
+
+/* present-anchored labels */
+#stack-content .arch-pres-chip{fill:var(--lc)}
+#stack-content .arch-pres-chip-t{font-size:12.5px;font-weight:700;fill:#04110e}
+#stack-content .arch-pres-t{font-size:12.5px;font-weight:650;fill:#fff}
+#stack-content .arch-pres-s{font-size:10.5px;fill:rgba(245,245,247,.66)}
+#stack-content .arch-pres.is-idle .arch-pres-t,#stack-content .arch-pres.is-idle .arch-pres-chip-t{fill:rgba(245,245,247,.62)}
+#stack-content .arch-pres.is-idle .arch-pres-chip{fill:rgba(245,245,247,.16)}
+#stack-content .arch-pres.is-idle .arch-pres-s{fill:rgba(245,245,247,.44)}
+
+#stack-content .arch-now-line{stroke:#fff;stroke-width:1.4}
+#stack-content .arch-now-glow{stroke:rgba(255,255,255,.14);stroke-width:9}
+#stack-content .arch-now-chip{fill:#fff}
+#stack-content .arch-now-t{font-size:10.5px;font-weight:700;fill:#000;letter-spacing:.06em}
+
+/* ---------- controls ---------- */
+#stack-content .arch-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#stack-content .arch-ctrl-g{display:flex;align-items:center;gap:8px}
+#stack-content .arch-icon{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--arch-line);background:rgba(245,245,247,.06);color:var(--arch-fg);
+  transition:background .2s,border-color .2s,transform .15s var(--arch-ease);
+}
+#stack-content .arch-icon:hover{background:rgba(245,245,247,.12);border-color:rgba(245,245,247,.3)}
+#stack-content .arch-icon:active{transform:scale(.94)}
+#stack-content .arch-icon svg{width:14px;height:14px;display:block}
+#stack-content .arch-icon .i-play{display:none}
+#stack-content .arch-icon[aria-pressed="true"] .i-play{display:block}
+#stack-content .arch-icon[aria-pressed="true"] .i-pause{display:none}
+#stack-content .arch-seg{display:inline-flex;padding:2px;border-radius:999px;border:1px solid var(--arch-line);background:rgba(245,245,247,.04)}
+#stack-content .arch-seg button{
+  height:28px;padding:0 12px;border:0;border-radius:999px;cursor:pointer;background:transparent;
+  color:var(--arch-dim);font:inherit;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  transition:background .2s,color .2s;
+}
+#stack-content .arch-seg button[aria-pressed="true"]{background:var(--arch-fg);color:#000}
+#stack-content .arch-scrub{
+  flex:1 1 180px;min-width:140px;height:22px;margin:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;
+}
+#stack-content .arch-scrub::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:rgba(245,245,247,.2)}
+#stack-content .arch-scrub::-moz-range-track{height:4px;border-radius:4px;background:rgba(245,245,247,.2)}
+#stack-content .arch-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#stack-content .arch-scrub::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+#stack-content .arch-key{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:11.5px;color:rgba(245,245,247,.55)}
+#stack-content .arch-key li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#stack-content .arch-sw{width:16px;height:9px;border-radius:3px;border:1.2px solid var(--arch-a);display:inline-block}
+#stack-content .arch-sw--past{background:color-mix(in srgb,var(--arch-a) 26%,transparent);border-color:color-mix(in srgb,var(--arch-a) 55%,transparent)}
+#stack-content .arch-sw--now{background:var(--arch-a)}
+#stack-content .arch-sw--plan{border-style:dashed;border-color:rgba(245,245,247,.6)}
+#stack-content :is(.arch-icon,.arch-go,.arch-seg button,.arch-scrub,.arch-input):focus-visible{outline:2px solid var(--arch-a);outline-offset:2px}
+
+/* ---------- compact (phone) ---------- */
+#stack-content .arch.is-compact .arch-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+#stack-content .arch.is-compact .arch-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#stack-content .arch.is-compact .arch-prompt{grid-column:1/-1}
+#stack-content .arch.is-compact .arch-note{grid-column:1/-1}
+#stack-content .arch.is-compact .arch-lane-k{font-size:13px}
+#stack-content .arch.is-compact .arch-lane-n{font-size:13px}
+#stack-content .arch.is-compact .arch-step-t{font-size:12px}
+#stack-content .arch.is-compact .arch-pres-chip-t,#stack-content .arch.is-compact .arch-pres-t{font-size:14px}
+#stack-content .arch.is-compact .arch-pres-s{font-size:11.5px}
+#stack-content .arch.is-compact .arch-cap,#stack-content .arch.is-compact .arch-legend{font-size:11.5px}
+#stack-content .arch.is-compact .arch-ax{font-size:11.5px}
+#stack-content .arch.is-compact .arch-scrub{flex:1 1 100%;width:100%;max-width:100%;order:9}
+#stack-content .arch.is-compact .arch-key{gap:10px;font-size:11px}
+
+#stack-content .arch.is-idle .arch-tile::after{animation-play-state:paused}
+#stack-content .arch.is-idle .arch-con-g.is-active .arch-con{animation-play-state:paused}
+#stack-content .arch.is-idle .arch-rail-flow{animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+  #stack-content .arch-tile::after{animation:none!important;display:none}
+  #stack-content .arch-con-g.is-active .arch-con,#stack-content .arch-rail-flow{animation:none!important}
+  #stack-content .arch *{transition:none!important}
+}
+/* ---------- containment: never crop horizontally ---------- */
+#stack-content .arch{overflow-x:hidden}
+#stack-content .arch.is-compact .arch-main,
+#stack-content .arch.is-compact .arch-rail,
+#stack-content .arch.is-compact .arch-stage,
+#stack-content .arch.is-compact .arch-svg,
+#stack-content .arch.is-compact .arch-ctrl{max-width:100%;width:100%}
+#stack-content .arch.is-compact .arch-ctrl-g{flex-wrap:wrap;min-width:0}
+#stack-content .arch.is-compact .arch-scrub{min-width:0;flex:1 1 100%}
+#stack-content .arch.is-compact .arch-prompt-row{flex-wrap:nowrap}
+#stack-content .arch.is-compact .arch-go{padding:0 12px}
+#stack-content .arch.is-compact .arch-key{min-width:0}
