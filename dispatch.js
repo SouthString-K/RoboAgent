@@ -252,7 +252,7 @@
     }catch{if(run===key){showNotice("lost");schedule(key,1500);}}
   }
   async function connect() {
-    if(location.hostname==="southstring-k.github.io" || !["http:","https:"].includes(location.protocol))return false;
+    if(location.hostname==="southstring-k.github.io" || location.pathname.includes("/present/show/") || !["http:","https:"].includes(location.protocol))return false;
     // GitHub Pages hosts the recordings. The local preview also provides the runtime.
     try{
       const r=await fetch("./api/runtime",{cache:"no-store"});

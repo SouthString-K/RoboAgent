@@ -56,10 +56,38 @@
   const field = $('#field-video');
   const film = $('#film');
   const video = film.querySelector('video');
+  const onDisk = location.protocol === 'file:';
+  const presenting = location.pathname.includes('/present/show/');
+  $('#present-link').hidden = onDisk || presenting;
+  // Warm the actual player so a click reuses the same byte ranges.
+  // On metered devices, wait for the visitor to choose a film.
+  const canWarm = onDisk || presenting || !navigator.connection?.saveData;
+  function warm(player) {
+    if (canWarm && player.preload !== 'auto') player.preload = 'auto';
+  }
+  if (canWarm && 'IntersectionObserver' in window) {
+    const nearby = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || document.hidden) continue;
+        if (entry.target === field) {
+          if (!film.open) warm(field);
+        } else if (onDisk || presenting || matchMedia('(pointer:fine)').matches) {
+          warm(video);
+        }
+      }
+    }, { rootMargin: '420px 0px' });
+    nearby.observe($('.hero-stage'));
+    nearby.observe(field);
+  }
+  for (const button of $$('[data-film]')) {
+    for (const event of ['pointerenter', 'focus', 'touchstart']) {
+      button.addEventListener(event, () => warm(video), { passive: true });
+    }
+  }
   $$('[data-film]').forEach(btn => btn.onclick = () => {
     field.pause();
     film.showModal();
-    if (!video.hasAttribute('src')) video.src = './assets/sim/blender.mp4';
+    if (video.error) video.load();
     video.play().catch(() => {});
   });
   film.querySelector('button').onclick = () => film.close();

@@ -167,7 +167,8 @@ h1 {
   @keyframes arrive { from { transform: translateY(12px); opacity: 0 } }
 }
 #film { width: min(1140px,94vw); padding: 0; color: white; background: #131518; border: none; border-radius: 20px; overflow: hidden }
-#film::backdrop { background: #05070ae0; backdrop-filter: blur(12px) }
+/* Avoid a full-screen blur pass for every video frame. */
+#film::backdrop { background: #07090bf9 }
 #film > div { display: flex; align-items: center; gap: 16px; padding: 12px 18px 12px 24px }
 #film h2 { font-size: 17px; font-weight: 590 }
 #film span { color: var(--muted); font-size: 13px }

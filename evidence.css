@@ -25,7 +25,7 @@
 
 /* expanded dialog */
 .ev-dialog { padding: 0; border: 0; background: #0b0b0d; color: #f5f5f7; border-radius: 18px; max-width: min(1080px, 94vw); width: 100%; overflow: hidden; }
-.ev-dialog::backdrop { background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ev-dialog::backdrop { background: #07090bf9; }
 .ev-dialog-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px 10px; }
 .ev-dialog-title { margin: 0; font-size: 16px; font-weight: 600; flex: 1; }
 .ev-dialog-close { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 13px; }

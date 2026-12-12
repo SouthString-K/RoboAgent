@@ -6,8 +6,8 @@ const scriptURL = document.currentScript?.src || document.baseURI;
 const handoverInstruction = ["把桌上的蓝盖水瓶递给坐在沙发上的医生。", "Bring the blue-cap bottle to the doctor seated on the sofa."];
 const disposalInstruction = ["把桌上的蓝盖水瓶投进白柱旁的回收桶。", "Put the blue-cap bottle from the table into the recycling bin by the white pillar."];
 const getLanguage = () => document.documentElement.lang.toLowerCase().startsWith("zh") ? 0 : 1;
-const connection = navigator.connection;
-let compactStream = Boolean(connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType));
+// Only the viewer's explicit quality switch selects the compact recording.
+let compactStream = false;
 let activeTake = root.dataset.takeInitial || "disposal";
 let dispose = mountReplay(root, activeTake === "disposal" ? window.humanoidDisposalReplay : null);
 window.addEventListener("dispatch-take", ({detail}) => {
