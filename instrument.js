@@ -28,21 +28,21 @@
       "Drag to orbit · arrows rotate · + / − zoom",
     ],
     missing: [
-      "3D 观察脚本没有载入，任务画面保持可见，可重试。",
-      "The 3D viewer script did not load, so task frames stay visible. Retry to try again.",
+      "3D 观察脚本没有载入，仍可查看场景渲染图。",
+      "The 3D viewer script did not load, so the lab render stays visible.",
     ],
     nogpu: [
-      "此设备无法启用 WebGL，任务画面保持可见，可重试。",
-      "WebGL is unavailable here, so task frames stay visible. Retry to try again.",
+      "此设备无法启用 WebGL，仍可查看场景渲染图。",
+      "WebGL is unavailable here, so the lab render stays visible.",
     ],
     failed: [
-      "模型没有载入成功，任务画面保持可见，可重试。",
-      "The model did not load, so task frames stay visible. Retry to try again.",
+      "模型没有载入成功，仍可查看场景渲染图。",
+      "The model did not load, so the lab render stays visible.",
     ],
     retry: ["重试载入", "Retry"],
   };
   const CAPTION = {
-    photo: ["任务画面 · 递水任务", "Task frames · water delivery"],
+    photo: ["场景渲染 · 家具区", "Lab render · lounge"],
     body: ["3D 观察 · 整机", "3D look · whole body"],
     head: ["3D 观察 · 头部", "3D look · head"],
     hand: ["Inspire FTP · 右手", "Inspire FTP · right hand"],

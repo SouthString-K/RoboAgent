@@ -708,3 +708,118 @@
   #sim-viewer .sv-chapters button { font-size: 9px; }
   .sv-prompt { line-height: 1.35; }
 }
+
+/* Preserve the full widescreen frame on phones and let viewers hide overlays. */
+.sv-viewport { position: absolute; inset: 0; overflow: hidden }
+#sim-viewer .sv-shell { background: #15181d }
+#sim-viewer .sv-stage { background: #13161a }
+#sim-viewer .sv-film { filter: none; width: min(100cqw, calc(100cqh * 16 / 9)) }
+#sim-viewer .sv-log, .sv-transport, .sv-switch { background: #11151ae3 }
+#sim-viewer .sv-prompt { color: #e3e5e8; background: #ffffff0d; border-color: #ffffff17 }
+#sim-viewer .sv-stages .sv-current { background: #ff78442b; color: #ffd2bc }
+#sim-viewer .sv-switch button[aria-pressed="true"] { background: #fff }
+#sim-viewer .sv-details {
+  border: 1px solid #ffffff47;
+  border-radius: 30px;
+  background: #11151ae3;
+  font-size: 13px;
+  color: white;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 14px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#sim-viewer .sv-details::before {
+  content: "";
+  width: 19px;
+  height: 11px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 6px center, white 3.5px, transparent 4px), #777e86;
+}
+#sim-viewer .sv-details[aria-pressed="true"]::before {
+  background: radial-gradient(circle at 13px center, white 3.5px, transparent 4px), #f47643;
+}
+.sv-clean :is(.sv-log,.sv-sensors,.sv-shade,.sv-trace,.sv-caption) { display: none }
+@media (min-width:701px) {
+  .sv-stage { min-height: 0 }
+  .sv-transport { width: min(calc(100% - 24px), 770px) }
+  .sv-caption { display: none }
+  .sv-log { width: clamp(188px,22%,310px); max-height: calc(100% - 148px) }
+}
+@media (min-width:701px) and (max-width:940px) {
+  .sv-sensors { width: 18% }
+  #sim-viewer .sv-switch button { font-size: 11px; padding: 3px 7px; min-width: 36px }
+  #sim-viewer .sv-details { font-size: 11px; padding: 8px 11px }
+  #sim-viewer .sv-chapters button { font-size: 11px; padding: 4px 5px }
+  #sim-viewer .sv-phase-detail { display: none }
+}
+@media (max-width:700px) {
+  .sv-stage {
+    height: auto;
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 33%);
+    grid-template-areas: "toolbar toolbar" "screen screen" "transport transport" "log sensors";
+    align-content: center;
+    gap: 9px;
+    padding: 10px;
+  }
+  .sv-stage.sv-clean { grid-template-areas: "toolbar toolbar" "screen screen" "transport transport" }
+  .sv-viewport, .sv-transport, .sv-viewbar, .sv-sensors, .sv-log {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    transform: none;
+  }
+  .sv-viewport { grid-area: screen; aspect-ratio: 16 / 9; border-radius: 6px }
+  .sv-viewbar { grid-area: toolbar; gap: 8px; align-items: center; flex-wrap: nowrap }
+  .sv-views { min-width: 0; gap: 0 }
+  #sim-viewer .sv-details { padding: 7px; font-size: 10px; gap: 5px }
+  #sim-viewer .sv-views .sv-icon { display: none }
+  #sim-viewer .sv-switch { padding: 2px; border-radius: 15px }
+  .sv-transport { grid-area: transport; box-shadow: none; padding-inline: 4px; background: none; border: none }
+  .sv-sensors { grid-area: sensors; align-content: start; align-self: center; gap: 7px }
+  .sv-sensor { box-shadow: none }
+  .sv-log, .sv-plan-open .sv-log { grid-area: log; max-height: none; max-width: none; align-self: center; box-shadow: none; padding: 9px }
+  #sim-viewer .sv-prompt { background: none; font-size: 11px; line-height: 1.55 }
+  .sv-log h3 { display: none }
+  .sv-stages { margin: 6px 0 3px }
+  .sv-note { font-size: 11px }
+  .sv-shade { display: none }
+  .sv-plan { align-items: center }
+  .sv-plan-map { height: 96%; width: 96%; margin: 0 }
+  .sv-plan-open .sv-log :is(.sv-prompt,.sv-note) { display: block }
+  .sv-shell:is(:fullscreen,.sv-expanded) .sv-stage { overflow-y: auto; align-content: safe center }
+  .sv-shell:is(:fullscreen,.sv-expanded) .sv-viewport { max-height: calc(100dvh - 154px) }
+}
+@media (max-width:940px) and (max-height:490px) {
+  .sv-shell:is(:fullscreen,.sv-expanded) :is(.sv-log,.sv-sensors,.sv-details) { display: none }
+}
+.sv-camera { display: none }
+@media (max-width: 700px) {
+  #sim-viewer .sv-camera {
+    display: block;
+    border: 1px solid #ffffff47;
+    background-color: #1e242a;
+    color: white;
+    font-weight: 530;
+    font-family: inherit;
+    font-size: 12px;
+    height: 34px;
+    padding: 0 7px;
+    border-radius: 20px;
+    flex: 1;
+    min-width: 0;
+  }
+  #sim-viewer .sv-views .sv-switch { display: none }
+  #sim-viewer .sv-views { gap: 4px }
+  #sim-viewer .sv-views .sv-icon:not(.sv-reset) { display: grid; width: 31px; height: 31px }
+}
+@media (max-width: 350px) {
+  #sim-viewer .sv-views .sv-icon:not(.sv-reset) { display: none }
+  #sim-viewer .sv-camera { flex: 0 1 auto }
+}

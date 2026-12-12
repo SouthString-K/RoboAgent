@@ -5,9 +5,16 @@
     video = document.querySelector("video");
   const stations = window.SITE_STATIONS || [],
     params = new URLSearchParams(location.search);
-  $("project-back").hidden = params.get("project") !== "1";
-  let english = params.get("lang") === "en",
-    movie = false, available = false;
+  if (params.get("from") === "method") {
+    $("project-back").href = "../project-demo.html#room";
+    $("project-back").textContent = "返回实景对照";
+    $("project-back").dataset.en = "Back to comparison";
+  }
+  let english = params.get("lang") === "en";
+  if (!params.has("lang")) {
+    try { english = localStorage.getItem("humanoid-nav-lang") === "en"; } catch {}
+  }
+  let movie = false, available = false;
   const tr = (zh, en) => (english ? en : zh);
   function language() {
     document.documentElement.lang = english ? "en" : "zh-CN";
@@ -15,6 +22,7 @@
       n.dataset.zh ??= n.textContent;
       n.textContent = english ? n.dataset.en : n.dataset.zh;
     });
+    try {localStorage.setItem("humanoid-nav-lang",document.documentElement.lang);} catch {}
     $("lang").textContent = english ? "中文" : "EN";
     $("lang").setAttribute("aria-label", tr("切换至英文", "Switch to Chinese"));
     stations.forEach((s, i) => {
@@ -25,8 +33,8 @@
       ? tr("返回三维", "Explore in 3D")
       : tr("播放导览", "Play tour");
     $("caption").textContent = movie
-      ? tr("仿真场地导览：取物桌、通道与沙发交接区。", "Simulation tour of the pickup desk, corridor and handover sofa.")
-      : tr("选择机位，查看任务区域或全场鸟瞰。", "Select a viewpoint to explore a task area or the entire site.");
+      ? tr("Blender 渲染导览 · 从办公区到训练场。", "Blender tour of the office, lounge and training area.")
+      : tr("从 Blender 工程导出的轻量模型，材质与光照已简化。", "Interactive Blender export with simplified lighting and materials.");
     document.querySelector(".help").hidden = movie;
   }
   $("lang").onclick = () => {
@@ -219,6 +227,7 @@
     };
     const selected = stations.findIndex((s) => s.id === params.get("station"));
     if (selected >= 0) $("station").selectedIndex = selected;
+    base.ready.then(schedule, schedule);
     available = true;
     language();
     station();
@@ -227,7 +236,7 @@
   try {
     init();
   } catch (error) {
-    console.error(error);
+    console.warn(error.message);
     $("status").hidden = true;
 
     setMovie(true);

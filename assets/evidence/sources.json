@@ -1,6 +1,7 @@
 {
   "note": "Local recordings, simulation exports and measured training logs used in the showcase.",
   "generated": "2026-12-04",
+  "roomUpdated": "2026-12-12",
   "gallery": [
     {
       "card": "nav",
@@ -54,11 +55,12 @@
     },
     {
       "card": "room",
-      "file": "assets/evidence/room-tour.mp4",
-      "poster": "assets/evidence/room-tour.webp",
-      "source": "assets/room/overview-tour.mp4",
-      "claim": "Overview tour of the reconstructed office and matching simulation",
-      "transform": "ffmpeg re-encode, scale<=960, 24fps, crf30, no audio"
+      "file": "environment/simulation-tour.mp4",
+      "preview": "assets/evidence/room-tour-preview.mp4",
+      "poster": "assets/lab/hall.webp",
+      "source": "output/lab_atlas_blender/G1精细版/实验室与G1_精细版.blend",
+      "claim": "Eight rendered views of the Blender laboratory",
+      "transform": "tools/blender/tour.sh, eight stills, 1280 x 720, 24 fps, 20 s, no audio"
     }
   ],
   "perception": {

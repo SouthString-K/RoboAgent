@@ -1,172 +1,219 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <meta content="#0a0a0b" name="theme-color" />
-    <meta
-      content="RoboAgent：多阶段协同与调度机器人系统。查看三层架构、训练与场景演示、仿真回放、感知与站位微调与硬件。"
-      name="description"
-    />
-    <title data-zh="RoboAgent 多阶段协同与调度机器人系统" data-en="RoboAgent · Multi-stage Coordination and Scheduling Robot System">RoboAgent 多阶段协同与调度机器人系统</title>
-    <link href="./assets/mark.svg" rel="icon" type="image/svg+xml" />
-    <link href="./halo.css?v=stream3" rel="stylesheet" />
-    <link href="./sim.css?v=stream4" rel="stylesheet" />
-    <link href="./arch.css" rel="stylesheet" />
-    <link href="./evidence.css" rel="stylesheet" />
-  </head>
-  <body>
-    <a class="halo-skip" href="#simulation">
-      <span data-zh="跳至仿真回放" data-en="Skip to the simulation replay">跳至仿真回放</span>
-    </a>
-
-    <nav class="halo-nav" id="nav" aria-label="RoboAgent" data-aria-zh="主导航" data-aria-en="Primary">
-      <div class="halo-nav-wrap">
-        <a class="halo-brand" href="#top" aria-label="RoboAgent">
-          <img src="./assets/mark.svg" alt="" width="20" height="20" aria-hidden="true" />
-          <span>RoboAgent</span>
-        </a>
-        <ul class="halo-nav-links">
-          <li><a href="#stack" data-nav-link="stack"><span data-zh="三层架构" data-en="Stack">三层架构</span></a></li>
-          <li><a href="#gallery" data-nav-link="gallery"><span data-zh="画廊" data-en="Gallery">画廊</span></a></li>
-          <li><a href="#simulation" data-nav-link="simulation"><span data-zh="仿真" data-en="Simulation">仿真</span></a></li>
-          <li><a href="#perception" data-nav-link="perception"><span data-zh="感知" data-en="Perception">感知</span></a></li>
-          <li><a href="#hardware" data-nav-link="hardware"><span data-zh="硬件" data-en="Hardware">硬件</span></a></li>
-        </ul>
-        <div class="halo-nav-tools">
-          <div class="halo-lang" role="group" aria-label="Language / 语言">
-            <button type="button" data-lang-set="zh" aria-pressed="true" lang="zh-CN">中文</button>
-            <button type="button" data-lang-set="en" aria-pressed="false" lang="en">EN</button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e11">
+  <title lang="en">A Robotic System for Multi-Stage Coordination and Scheduling · RoboAgent</title>
+  <meta name="description" content="Unitree G1 的多阶段协同调度机器人系统。查看系统架构、实验室场景、真机行走测试和 Inspire FTP 灵巧手。">
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./arch.css">
+  <link rel="stylesheet" href="./evidence.css">
+  <link rel="stylesheet" href="./halo.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M14 20h6v-6M4 10V4h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.8 4c0-1.3 1.36-2.04 2.46-1.39l13 8.04a1.57 1.57 0 0 1 0 2.7l-13 8.04A1.61 1.61 0 0 1 5.8 20Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  </svg>
+  <a class="halo-skip" href="#real-world" data-zh="跳至真机测试" data-en="Skip to the real-world test">跳至真机测试</a>
+  <nav class="halo-nav" id="nav" aria-label="主导航" data-aria-zh="主导航" data-aria-en="Primary">
+    <div class="wrap halo-nav-wrap">
+      <a class="brand" href="#top"><img src="./assets/mark.svg" alt="" width="34" height="31">RoboAgent</a>
+      <div class="halo-nav-links" id="nav-sheet">
+        <a href="#lab" data-nav-link="lab" data-zh="仿真场景" data-en="Environment">仿真场景</a>
+        <a href="#stack" data-nav-link="stack" data-zh="系统架构" data-en="Architecture">系统架构</a>
+        <a href="#real-world" data-nav-link="real-world" data-zh="真机测试" data-en="Real-world test">真机测试</a>
+        <a href="#gallery" data-nav-link="gallery" data-zh="技能实验" data-en="Experiments">技能实验</a>
+        <a href="#hardware" data-nav-link="hardware" data-zh="硬件平台" data-en="Hardware">硬件平台</a>
+      </div>
+      <div class="nav-tools">
+        <button class="lang" id="lang" type="button" aria-label="Switch to English" lang="en">
+          <svg class="icon" aria-hidden="true"><use href="#globe"/></svg><span>EN</span>
+        </button>
+        <a class="btn nav-demo" href="./project-demo.html#simulation"><span data-zh="交互演示" data-en="Try a task">交互演示</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
+        <button class="nav-menu" data-nav-menu aria-controls="nav-sheet" aria-expanded="false" data-aria-zh="导航菜单" data-aria-en="Navigation menu"><i></i><i></i></button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <header class="section hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-stage" id="hero-stage">
+        <div class="hero-frame" id="hero-frame">
+          <img class="hero-photo" id="hero-photo" src="./assets/hero/g1.webp" width="2560" height="1440" fetchpriority="high" alt="实验室中的 Unitree G1，头部和胸前装有深度相机">
+          <img class="hero-photo" data-src="./assets/hero/wide.webp" width="2048" height="1152" alt="" hidden>
+          <img class="hero-photo" data-src="./assets/hero/front.webp" width="2048" height="1152" alt="" hidden>
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="dock" inert>
+            <img src="./assets/sim/blender.webp" loading="lazy" alt="" width="1280" height="720">
+            <button class="round" data-film data-aria-zh="播放递水演示" data-aria-en="Play the demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
           </div>
-          <button
-            class="halo-nav-menu"
-            type="button"
-            data-nav-menu
-            aria-expanded="false"
-            aria-controls="nav-sheet"
-            data-aria-zh="打开导航菜单"
-            data-aria-en="Open the navigation menu"
-          >
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-              <path d="M2.5 6h13M2.5 12h13" />
-            </svg>
-          </button>
         </div>
-      </div>
-      <div class="halo-nav-sheet" id="nav-sheet" hidden>
-        <ul>
-          <li><a href="#stack" data-nav-link="stack"><span data-zh="三层架构" data-en="Stack">三层架构</span></a></li>
-          <li><a href="#gallery" data-nav-link="gallery"><span data-zh="画廊" data-en="Gallery">画廊</span></a></li>
-          <li><a href="#simulation" data-nav-link="simulation"><span data-zh="仿真" data-en="Simulation">仿真</span></a></li>
-          <li><a href="#perception" data-nav-link="perception"><span data-zh="感知" data-en="Perception">感知</span></a></li>
-          <li><a href="#hardware" data-nav-link="hardware"><span data-zh="硬件" data-en="Hardware">硬件</span></a></li>
-        </ul>
-      </div>
-    </nav>
-
-    <main>
-      <!-- 1 · hero -->
-      <header class="section section--dark hero" id="top" data-theme="dark" aria-labelledby="hero-title">
-        <div class="hero-stage" id="hero-stage">
-          <div class="hero-frame" id="hero-frame">
-            <img
-              class="hero-photo"
-              id="hero-photo"
-              src="./assets/hero/halo-cover.webp"
-              width="1152"
-              height="648"
-              fetchpriority="high"
-              decoding="async"
-              alt="G1 人形机器人手持水瓶站在办公场地"
-              data-aria-zh="G1 人形机器人手持水瓶站在办公场地"
-              data-aria-en="G1 humanoid holding a bottle in an office space"
-            />
-          </div>
-          <span class="hero-scrim" id="hero-scrim" aria-hidden="true"></span>
-          <div class="hero-copy" id="top-content">
-            <h1 class="hero-title" id="hero-title" data-hero="2">
-              <span class="hero-name">RoboAgent</span>
-              <span class="hero-project" data-zh="多阶段协同与调度" data-en="Multi-stage Coordination">多阶段协同与调度</span>
-              <span class="hero-project" data-zh="机器人系统" data-en="and Scheduling Robot System">机器人系统</span>
-            </h1>
-            <p class="hero-sub" data-hero="3" data-zh="Multi-stage Coordination and Scheduling Robot System" data-en="多阶段协同与调度机器人系统">Multi-stage Coordination and Scheduling Robot System</p>
-            <div class="hero-actions" data-hero="5">
-              <a class="halo-btn halo-btn--solid" href="#simulation">
-                <span data-zh="观看仿真回放" data-en="Watch the replay">观看仿真回放</span>
-              </a>
-              <a class="halo-btn" href="./project-demo.html#simulation">
-                <span data-zh="输入任务" data-en="Enter a task">输入任务</span>
+        <div class="wrap hero-overlay">
+          <div class="hero-copy">
+            <p class="eyebrow" lang="en">Humanoid Robotics</p>
+            <h1 id="hero-title" lang="en">A Robotic System<br class="title-narrow"> for<br class="title-wide"> Multi-Stage<br class="title-narrow"> Coordination<br> and Scheduling</h1>
+            <p class="hero-project" data-zh="人形机器人的导航与移动操作" data-en="Humanoid navigation and mobile manipulation">人形机器人的导航与移动操作</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-solid" data-film aria-haspopup="dialog">
+                <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+                <span data-zh="观看演示" data-en="Watch demo">观看演示</span>
+              </button>
+              <a class="btn btn-glass" href="#lab">
+                <svg class="icon" aria-hidden="true"><use href="#box"/></svg>
+                <span data-zh="探索场景" data-en="Explore lab">探索场景</span>
               </a>
             </div>
           </div>
-          <span class="hero-cue" id="hero-cue" aria-hidden="true"></span>
+          <div class="hero-controls">
+            <div class="frame-note" aria-live="polite" aria-atomic="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4"/><circle cx="12" cy="12" r="3.5"/></svg>
+              <span>Unitree G1</span><i></i><span id="frame-label">实验室近景</span>
+            </div>
+            <a class="down" href="#lab" data-aria-zh="浏览下一节" data-aria-en="Next section"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
+            <div class="film-strip">
+              <div class="frame-index"><span id="frame-index">01</span><div class="frame-progress"><i></i></div><span>03</span></div>
+              <button class="round back" data-step="-1" data-aria-zh="上一张" data-aria-en="Previous image"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+              <button class="round" data-step="1" data-aria-zh="下一张" data-aria-en="Next image"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+            </div>
+          </div>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <!-- 2 · autonomy stack (arch.js / arch.css) -->
-      <section class="section section--dark" id="stack" data-theme="dark" aria-labelledby="stack-title">
+    <section class="section" id="lab" aria-labelledby="lab-title">
+      <div class="wrap">
         <div class="section-head">
-          <h2 id="stack-title" data-zh="三层架构" data-en="Autonomy stack">三层架构</h2>
+          <div>
+            <p class="index" lang="en">01<span></span>Environment</p>
+            <h2 id="lab-title" data-zh="走进仿真实验室" data-en="Inside the virtual lab">走进仿真实验室</h2>
+          </div>
+          <p data-zh="「把桌上的水递给医生。」G1 要先找到取水的桌子，再穿过走廊，停在对方伸手能接到水的位置。" data-en="“Bring the doctor a bottle of water.” G1 must find the desk, cross the hall and stop within the doctor’s reach.">「把桌上的水递给医生。」G1 要先找到取水的桌子，再穿过走廊，停在对方伸手能接到水的位置。</p>
+        </div>
+        <div class="lab-viewer" id="lab-viewer" role="group" data-aria-zh="Blender 实验室机位" data-aria-en="Blender lab views">
+          <div class="lab-stage" tabindex="0">
+            <div class="lab-scene">
+              <img class="lab-photo" src="./assets/lab/overview.webp" alt="实验室全场轴测图" loading="lazy" width="2560" height="1706">
+              <div class="lab-pins"></div>
+            </div>
+            <div class="lab-bar">
+              <button class="btn lab-home" hidden><svg class="icon back-icon" aria-hidden="true"><use href="#right"/></svg><span data-zh="返回总览" data-en="Overview">返回总览</span></button>
+              <span class="lab-credit">Blender Cycles</span>
+              <button class="round lab-full" data-aria-zh="全屏查看" data-aria-en="Full screen"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button>
+            </div>
+            <div class="lab-caption" aria-live="polite" aria-atomic="true">
+              <div><span class="lab-number"></span><strong></strong></div>
+              <p></p>
+            </div>
+          </div>
+          <div class="lab-strip"></div>
+        </div>
+        <div class="lab-legend">
+          <p data-zh="依据实测场地在 Blender 中重建，家具与照明经过细化。" data-en="Rebuilt in Blender from a site survey, with detailed furniture and lighting.">依据实测场地在 Blender 中重建，家具与照明经过细化。</p>
+          <a class="link" href="./environment/index.html?project=1"><span data-zh="自由漫游 3D 场地" data-en="Explore in 3D">自由漫游 3D 场地</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="index" lang="en">02<span></span>Architecture</p>
+            <h2 id="stack-title" data-zh="从指令到关节动作" data-en="From words to motion">从指令到关节动作</h2>
+          </div>
+          <p data-zh="上层解析指令，中层选择站位并调用导航与抓取技能，底层以 50 Hz 更新关节目标。拖动时间轴，查看三层如何配合。" data-en="The planner interprets the request. The execution layer selects a stance and calls navigation and grasping skills. The controller updates joint targets at 50 Hz.">上层解析指令，中层选择站位并调用导航与抓取技能，底层以 50 Hz 更新关节目标。拖动时间轴，查看三层如何配合。</p>
         </div>
         <div id="stack-content"></div>
-      </section>
+        <div class="lab-legend">
+          <p data-zh="调度时序为示意，步态与关节曲线来自已记录的控制数据。" data-en="Timing is illustrative. Poses and joint curves come from recorded control data.">调度时序为示意，步态与关节曲线来自已记录的控制数据。</p>
+          <a class="link" href="./project-demo.html#architecture"><span data-zh="查看系统方法" data-en="Read the method">查看系统方法</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
+        </div>
+      </div>
+    </section>
 
-      <!-- 3 · gallery (evidence.js / evidence.css) -->
-      <section class="section section--dark" id="gallery" data-theme="dark" aria-labelledby="gallery-title">
+    <section class="section" id="real-world" aria-labelledby="field-title">
+      <div class="wrap">
         <div class="section-head">
-          <h2 id="gallery-title" data-zh="训练与场景演示" data-en="Task gallery">训练与场景演示</h2>
+          <div>
+            <p class="index" lang="en">03<span></span>Real-world test</p>
+            <h2 id="field-title" data-zh="与 G1 交错而行" data-en="Crossing paths with G1">与 G1 交错而行</h2>
+          </div>
+          <p data-zh="测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。" data-en="A pedestrian crosses G1’s path several times. Watch how the robot’s stride and heading change as the two pass each other.">测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。</p>
+        </div>
+        <video id="field-video" controls playsinline preload="metadata" width="1280" height="720"
+               aria-label="G1 与行人交错行走的真机测试" data-aria-zh="G1 与行人交错行走的真机测试" data-aria-en="Real-world test of G1 walking past a pedestrian"
+               poster="./assets/field/g1-walking.webp" src="./assets/field/g1-walking.mp4"></video>
+      </div>
+    </section>
+
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="index" lang="en">04<span></span>Experiments</p>
+            <h2 id="gallery-title" data-zh="单项技能实验" data-en="Skill experiments">单项技能实验</h2>
+          </div>
+          <p data-zh="分别查看 G1 如何保持航向、避开移动障碍、识别物体并抓取水瓶。选择片段可展开实验记录。" data-en="Isolate individual skills, from holding a heading and avoiding moving obstacles to mapping the room and grasping the bottle. Open a clip to inspect the recording.">分别查看 G1 如何保持航向、避开移动障碍、识别物体并抓取水瓶。选择片段可展开实验记录。</p>
         </div>
         <div id="gallery-content"></div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 4 · simulation results (original sim.js / sim.css) -->
-      <section class="section section--dark" id="simulation" data-theme="dark" aria-labelledby="simulation-title">
+    <section class="section light" id="perception" data-theme="light" aria-labelledby="perception-title">
+      <div class="wrap">
         <div class="section-head">
-          <h2 id="simulation-title" data-zh="仿真结果" data-en="Simulation results">仿真结果</h2>
-          <div class="sim-tools">
-            <a class="halo-btn" href="./project-demo.html#simulation">
-              <span data-zh="输入任务" data-en="Enter a task">输入任务</span>
-            </a>
+          <div>
+            <p class="index" lang="en">05<span></span>Perception</p>
+            <h2 id="perception-title" data-zh="伸手之前，先调站位" data-en="Position before reach">伸手之前，先调站位</h2>
           </div>
-        </div>
-        <div id="simulation-content">
-          <div class="halo-sim">
-            <div class="halo-pills" role="group" data-aria-zh="选择回放" data-aria-en="Choose a replay">
-              <button type="button" class="halo-pill" data-take="handover" aria-pressed="true">
-                <span data-zh="坐姿递水" data-en="Seated handover">坐姿递水</span>
-              </button>
-              <button type="button" class="halo-pill" data-take="disposal" aria-pressed="false">
-                <span data-zh="柱旁投放" data-en="Pillar-side disposal">柱旁投放</span>
-              </button>
-            </div>
-            <div id="sim-viewer" data-take-initial="handover"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5 · perception adjustment (evidence.js / evidence.css) -->
-      <section class="section section--light" id="perception" data-theme="light" aria-labelledby="perception-title">
-        <div class="section-head">
-          <h2 id="perception-title" data-zh="感知与站位微调" data-en="Perception-guided alignment">感知与站位微调</h2>
+          <p data-zh="到达桌边，水瓶可能还在手臂的可达范围之外。G1 利用相机里的瓶身位置微调脚步，再伸出右手。" data-en="Reaching the desk can still leave the bottle out of reach. G1 adjusts its stance using the bottle’s position in the camera image before extending its right arm.">到达桌边，水瓶可能还在手臂的可达范围之外。G1 利用相机里的瓶身位置微调脚步，再伸出右手。</p>
         </div>
         <div id="perception-content"></div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 6 · hardware (evidence.js / evidence.css) -->
-      <section class="section section--light" id="hardware" data-theme="light" aria-labelledby="hardware-title">
+    <section class="section light" id="hardware" data-theme="light" aria-labelledby="hardware-title">
+      <div class="wrap">
         <div class="section-head">
-          <h2 id="hardware-title" data-zh="硬件系统" data-en="Hardware">硬件系统</h2>
+          <div>
+            <p class="index" lang="en">06<span></span>Hardware</p>
+            <h2 id="hardware-title" data-zh="G1 的视角与触觉" data-en="Sight and touch on G1">G1 的视角与触觉</h2>
+          </div>
+          <p data-zh="头部和腕部相机提供不同距离的彩色图像，胸前 D455 补充深度信息。抓取时，Inspire 灵巧手通过触觉垫感知接触。" data-en="Head and wrist cameras capture color at different distances. A chest-mounted D455 measures depth. Tactile pads on the Inspire hand sense contact during the grasp.">头部和腕部相机提供不同距离的彩色图像，胸前 D455 补充深度信息。抓取时，Inspire 灵巧手通过触觉垫感知接触。</p>
         </div>
         <div id="hardware-content"></div>
-      </section>
-    </main>
-
-    <script src="./halo.js?v=stream3" defer></script>
-    <script src="./assets/sim/disposal-data.js" defer></script>
-    <script src="./sim.js?v=hd720" defer></script>
-    <script src="./assets/evidence/stride-trace.js" defer></script>
-    <script src="./arch.js?v=stream3" defer></script>
-    <script src="./assets/evidence/training-trace.js" defer></script>
-    <script src="./evidence.js?v=stream3" defer></script>
-  </body>
+      </div>
+    </section>
+  </main>
+  <footer class="light">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="./assets/mark.svg" alt="" width="30" height="27">RoboAgent</a>
+      <a href="./project-demo.html#method" data-zh="方法与数据" data-en="Methods and data">方法与数据</a>
+      <a href="./project-demo.html#code" data-zh="代码节选" data-en="Code excerpts">代码节选</a>
+      <a href="https://apple-aiml-research.github.io/ml-halo/" rel="noreferrer" data-zh="设计参考 · HALO" data-en="Design reference · HALO">设计参考 · HALO</a>
+      <a class="link" href="#top"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="film" aria-labelledby="film-title">
+    <div>
+      <h2 id="film-title" data-zh="G1 递水任务" data-en="G1 delivers a bottle">G1 递水任务</h2>
+      <span>MuJoCo × Blender</span>
+      <button class="round" data-aria-zh="关闭影片" data-aria-en="Close movie" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <video preload="none" playsinline controls poster="./assets/sim/blender.webp"></video>
+  </dialog>
+  <script defer src="./offline.js"></script>
+  <script src="./halo.js" defer></script>
+  <script src="./lab.js" defer></script>
+  <script src="./assets/evidence/stride-trace.js" defer></script>
+  <script src="./arch.js" defer></script>
+  <script src="./assets/evidence/training-trace.js" defer></script>
+  <script src="./evidence.js" defer></script>
+</body>
 </html>

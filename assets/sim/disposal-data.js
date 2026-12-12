@@ -7,7 +7,7 @@ window.humanoidDisposalReplay = {
   "releaseAt": 45.0,
   "completeAt": 46.04,
   "method": [
-    "与递水共用起点、取物和走廊前段的记录，随后续仿至柱旁，由控制器对准桶口并张手投放。",
+    "起点、取瓶和走廊前段沿用递水记录，在分岔处续仿到白柱旁，对准桶口松手。",
     "Shares the recorded start, pickup, and first corridor segment with water delivery. Simulation then continues to the pillar, where the controller aligns the bottle and releases it."
   ],
   "source": [
@@ -15,7 +15,7 @@ window.humanoidDisposalReplay = {
     "Continued from recorded states · controller-guided alignment and release"
   ],
   "outcome": [
-    "终态验证：瓶子在桶内稳定，机械手已脱离。",
+    "瓶子落稳在桶里，手已离开。",
     "Verified final state: the bottle settled in the bin and the hand disengaged."
   ],
   "chapters": [

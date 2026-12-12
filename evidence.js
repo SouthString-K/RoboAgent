@@ -55,28 +55,28 @@
   const CARDS = [
     { id: "nav", src: EV + "nav-policy.mp4", poster: EV + "nav-policy.webp",
       zh: "导航策略评估", en: "Navigation policy evaluation",
-      czh: "G1 根据模拟雷达回波绕过横穿的圆柱，走到前方目标处。",
+      czh: "按模拟雷达回波绕开横穿的圆柱，走到目标点。",
       cen: "The trained policy steers G1 past a crossing obstacle using simulated LiDAR." },
     { id: "avoid", src: EV + "obstacle-crossing.mp4", poster: EV + "obstacle-crossing.webp",
       zh: "动态避障", en: "Dynamic obstacle avoidance",
-      czh: "三个圆柱从不同方向横穿路线，G1 绕行通过。",
+      czh: "三根圆柱从不同方向横穿，机身与圆柱最近相距 0.85 m。",
       cen: "G1 navigates around three cylinders crossing its path." },
     { id: "loco", src: EV + "locomotion.mp4", poster: EV + "locomotion.webp",
       zh: "行走 · 航向保持", en: "Walking with heading hold",
-      czh: "在 MuJoCo 中观察 13 自由度步态策略的行走与航向保持。",
+      czh: "13 自由度步态策略，直行并保持航向。",
       cen: "A 13-DoF gait policy maintains heading in MuJoCo." },
     { id: "vla", src: EV + "vla-grasp.mp4", poster: EV + "vla-grasp.webp",
       zh: "VLA 训练与抓取", en: "VLA training and grasp",
-      czh: "视觉语言动作模型的抓取训练日志与抓取回放。",
+      czh: "SmolVLA 的训练曲线，和训练后的一次闭环抓取。",
       cen: "Grasp training log and grasp rollout of the vision-language-action model." },
     { id: "semantic", src: EV + "semantic-map.mp4", poster: EV + "semantic-map.webp",
       zh: "语义地图构建", en: "Semantic map construction",
-      czh: "根据家具区 RGB-D 关键帧累积点云，并按物体实例着色。",
+      czh: "家具区 RGB-D 关键帧逐帧累积成点云，按物体实例着色。",
       cen: "Point cloud accumulated from RGB-D keyframes in the furniture area, coloured per object instance." },
-    { id: "room", src: EV + "room-tour.mp4", poster: EV + "room-tour.webp",
-      zh: "仿真环境", en: "Simulation environment",
-      czh: "真实办公室与仿真环境的对应总览。",
-      cen: "Overview of the real office and its matching simulation." }
+    { id: "room", src: "./environment/simulation-tour.mp4", preview: EV + "room-tour-preview.mp4", poster: "assets/lab/hall.webp",
+      zh: "实验室导览", en: "Lab tour",
+      czh: "从取物桌到交接区，通过八个 Blender 机位观察实验室布局。",
+      cen: "Explore the simulated lab from eight Blender camera positions, including the pickup desk and handover area." }
   ];
 
   /* ---------- VLA training trace (real log, supplied by assets/evidence/training-trace.js) ---------- */
@@ -304,15 +304,18 @@
         return;
       }
       t.previewTimer = setTimeout(() => {
-        if (!t.video.hasAttribute("src")) t.video.src = t.card.src.replace(".mp4", "-preview.mp4");
+        if (!t.video.hasAttribute("src")) t.video.src = t.card.preview || t.card.src.replace(".mp4", "-preview.mp4");
         play(t.video);
       }, 240);
     };
     const syncPreviews = () => tiles.forEach(syncPreview);
-    window.addEventListener("simulation-playback", event => {
-      replayPlaying = event.detail.playing;
+    const field = doc.getElementById("field-video");
+    const syncField = () => {
+      replayPlaying = !field.paused;
       syncPreviews();
-    });
+    };
+    field.addEventListener("play", syncField);
+    field.addEventListener("pause", syncField);
     tiles.forEach((t) => {
       t.visible = false;
       inView(t.tile, (visible) => {
@@ -321,6 +324,7 @@
         syncPreview(t);
       });
       t.tile.addEventListener("click", () => {
+        field.pause();
         opener = t.tile;
         current = t.card;
         mode = "log";
@@ -380,13 +384,13 @@
     stages: [
       { start: 0, end: 2.6, poster: EV + "refine-0.webp",
         zh: "锁定蓝盖水瓶", en: "Lock on the blue-cap bottle",
-        czh: "相机近景中确认要拿的目标。", cen: "The target to pick is confirmed in the camera close-up." },
+        czh: "近景相机里找到蓝盖瓶。", cen: "The close-up camera finds the blue-cap bottle." },
       { start: 2.6, end: 7.0, poster: EV + "refine-1.webp",
         zh: "微调桌边站位", en: "Refine the stance at the table",
-        czh: "第三人称视角：机器人调整相对目标的位置。", cen: "Third-person view: the robot corrects its position relative to the target." },
+        czh: "贴近桌边，对正水瓶。", cen: "Step in and square up to the bottle." },
       { start: 7.0, end: 16.52, poster: EV + "refine-2.webp",
         zh: "五指握住提起", en: "Five fingers close and lift",
-        czh: "机载彩色画面：手指合拢并把水瓶提起。", cen: "Onboard RGB: the fingers close and the bottle is lifted." }
+        czh: "五指合拢，提起。", cen: "Fingers close. Lift." }
     ]
   };
 
@@ -422,8 +426,8 @@
 
     const cap = el("p", "ev-per-cap");
     const note = bilingual(el("p", "ev-per-note"),
-      "本次递水中，前向站位偏差从 6.3 cm 减至 0.2 cm。抓取时五指均检测到接触。",
-      "The clip is one continuous excerpt of the same seated handover run; forward stance error converges from 6.3 cm to 0.2 cm with five-finger contact confirmed.");
+      "这次递水，桌边前向站位误差从 6.3 cm 降到 0.2 cm，抓取时五根手指都有接触。",
+      "Same seated handover run, one continuous excerpt. Forward stance error at the table drops from 6.3 cm to 0.2 cm; all five fingers make contact.");
     wrap.append(row, connector, ctrl, cap, note);
     root.append(wrap);
 
