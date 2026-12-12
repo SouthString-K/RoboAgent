@@ -163,7 +163,7 @@
   }).observe($("plot"));
   function setLanguage(language) {
     document.documentElement.lang = language;
-    $("environment-open").href = "./environment/index.html?project=1" + (en() ? "&lang=en" : "");
+    $("environment-open").href = "./environment/index.html?project=1&from=method" + (en() ? "&lang=en" : "");
     translations.forEach(([node, zh]) => {
       node.textContent = en() ? node.dataset.en : zh;
     });
@@ -171,8 +171,8 @@
       node.setAttribute("aria-label", en() ? node.dataset.ariaEn : zh);
     });
     document.title = en()
-      ? "RoboAgent: Multi-stage Coordination and Scheduling Robot System"
-      : "RoboAgent：面向多阶段任务的机器人协同调度系统";
+      ? "G1 in the lab · RoboAgent"
+      : "G1 递水实验 · RoboAgent";
     languageButtons.forEach((button) =>
       button.setAttribute(
         "aria-pressed",
@@ -223,13 +223,24 @@
     { passive: true },
   );
   activeSection();
-  $("code-open").addEventListener("click", () => $("code-dialog").showModal());
+  const codeDialog = $("code-dialog");
+  function openCode() {
+    if (!codeDialog.open) codeDialog.showModal();
+  }
+  $("code-open").addEventListener("click", openCode);
+  function handleCodeHash() {
+    if (location.hash === "#code") openCode();
+  }
+  codeDialog.addEventListener("close", () => {
+    if (location.hash === "#code") history.replaceState(null, "", location.pathname + location.search);
+  });
+  window.addEventListener("hashchange", handleCodeHash);
+  handleCodeHash();
   $("code-dialog").addEventListener("click", (event) => {
     if (event.target === $("code-dialog")) $("code-dialog").close();
   });
   $("copy-citation").addEventListener("click", async () => {
-    const cite =
-      "RoboAgent: Multi-stage Coordination and Scheduling Robot System. Interactive project demonstration, 2026.";
+    const cite = $("copy-citation").previousElementSibling.textContent.trim().replace(/\s+/g, " ");
     try {
       await navigator.clipboard.writeText(cite);
       $("copy-status").textContent = en() ? "Copied" : "已复制";

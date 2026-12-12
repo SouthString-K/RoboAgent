@@ -784,11 +784,22 @@
         request();
       }
 
-      var loads = PARTS.map(function (name) {
+      function loadPart(name) {
+        if (global.loadOfflineData) {
+          return global.loadOfflineData().then(function (data) {
+            const bytes = atob(data.parts[name]);
+            const result = new Uint8Array(bytes.length);
+            for (let i = 0; i < bytes.length; i++) result[i] = bytes.charCodeAt(i);
+            return result.buffer;
+          });
+        }
         return fetch(assetURL('g1-' + name + '.bin')).then(function (r) {
           if (!r.ok) throw new Error('asset ' + name + ': HTTP ' + r.status);
           return r.arrayBuffer();
-        }).then(function (buf) {
+        });
+      }
+      var loads = PARTS.map(function (name) {
+        return loadPart(name).then(function (buf) {
           R.parts[name] = parsePart(buf);
           uploadPart(name);
           onPart();

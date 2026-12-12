@@ -6,7 +6,8 @@ const scriptURL = document.currentScript?.src || document.baseURI;
 const handoverInstruction = ["把桌上的蓝盖水瓶递给坐在沙发上的医生。", "Bring the blue-cap bottle to the doctor seated on the sofa."];
 const disposalInstruction = ["把桌上的蓝盖水瓶投进白柱旁的回收桶。", "Put the blue-cap bottle from the table into the recycling bin by the white pillar."];
 const getLanguage = () => document.documentElement.lang.toLowerCase().startsWith("zh") ? 0 : 1;
-let compactStream = true;
+const connection = navigator.connection;
+let compactStream = Boolean(connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType));
 let activeTake = root.dataset.takeInitial || "disposal";
 let dispose = mountReplay(root, activeTake === "disposal" ? window.humanoidDisposalReplay : null);
 window.addEventListener("dispatch-take", ({detail}) => {
@@ -22,7 +23,7 @@ function mountReplay(root, disposal) {
   const end = disposal?.duration ?? 57.36;
   const cameras = disposal
     ? [["disposal-third", "thirdView"], ["disposal-head", "rgb"], ["disposal-wrist", "wrist"]]
-    : [["three-quarter", "threeQuarter"], ["side", "side"], ["top", "top"], ["see-through", "seeThrough"]];
+    : [["blender", "blender"], ["three-quarter", "threeQuarter"], ["side", "side"], ["top", "top"], ["see-through", "seeThrough"]];
   const onboard = disposal
     ? [["disposal-head", "rgb", "D435"], ["disposal-wrist", "wrist", "D435"]]
     : [["rgb", "rgb", "D435"], ["depth", "depth", "D455"]];
@@ -35,11 +36,13 @@ function mountReplay(root, disposal) {
   const dictionary = {
     simulation: disposal ? ["MuJoCo 柱旁投放演示", "MuJoCo pillar-side disposal demo"] : ["MuJoCo 仿真记录", "MuJoCo simulation replay"],
     mission: ["任务记录", "Mission log"],
+    details: ["任务数据", "Task data"],
     instruction: disposal ? disposalInstruction : handoverInstruction,
     chapters: ["任务章节", "Task chapters"],
     playback: ["仿真回放", "Simulation replay"],
     timeline: ["播放进度", "Playback position"],
     angle: ["相机视角", "Camera angle"],
+    blender: ["Blender", "Blender"],
     threeQuarter: ["斜视", "3/4"],
     thirdView: ["外部机位", "Third-person"],
     side: ["侧视", "Side"],
@@ -58,18 +61,18 @@ function mountReplay(root, disposal) {
     expand: ["全屏", "Fullscreen"],
     collapse: ["退出全屏", "Exit fullscreen"],
     compact: ["流畅", "Lite"],
-    detailed: ["清晰", "Detail"],
+    detailed: ["高清 720p", "HD 720p"],
     useCompact: ["切换到流畅画质", "Switch to lower bandwidth"],
     useDetailed: ["切换到清晰画质", "Switch to higher detail"],
     speed: ["调整播放速度", "Change playback speed"],
     source: disposal?.source ?? ["Unitree G1 · 50 Hz 控制轨迹 · 剪辑回放", "Unitree G1 · 50 Hz control trace · edited replay"],
-    deliveryConfirmed: disposal?.outcome ?? ["蓝盖水瓶已递到您的手中。", "The blue-cap bottle is in your hands."],
+    deliveryConfirmed: disposal?.outcome ?? ["水已递到医生手里。", "The doctor has the bottle."],
     trace: ["记录轨迹", "Recorded path"],
     rgb: ["第一视角 RGB", "Egocentric RGB"],
     depth: ["胸前相机深度", "Chest depth"],
     wrist: ["右腕 RGB", "Right-wrist RGB"],
     error: ["回放无法载入。点击播放重试。", "Replay unavailable. Press Play to retry."],
-    keyboard: ["拖动画面或使用方向键切换视角，使用加减键缩放。", "Drag or use arrow keys to switch views. Use plus and minus to zoom."]
+    keyboard: ["拖动或用方向键换视角，加减键缩放。", "Drag or use the arrow keys to switch views. Plus and minus zoom."]
   };
   const icons = {
     play: '<path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/>',
@@ -82,13 +85,13 @@ function mountReplay(root, disposal) {
     collapse: '<path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5"/>'
   };
   const icon = (name) => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
-  const file = (name, ext) => new URL(`./assets/sim/${name}.${ext}`, scriptURL).href;
+  const file = (name, ext) => new URL(`./assets/sim/${name}.${ext}${ext === "mp4" ? "?v=hd720" : ""}`, scriptURL).href;
   const button = (id, graphic) => `<button type="button" data-label="${id}" class="sv-icon sv-${id}">${icon(graphic)}</button>`;
 
   root.innerHTML = `
     <section class="sv-shell${disposal ? " sv-disposal" : ""}" data-aria="playback">
       <div class="sv-stage" tabindex="0" role="group" data-aria="playback" aria-describedby="sv-keyboard">
-        <div class="sv-picture">
+        <div class="sv-viewport"><div class="sv-picture">
           <div class="sv-film">
             <video class="sv-main" preload="none" muted playsinline disableremoteplayback aria-hidden="true"></video>
             <img class="sv-poster" src="${file(cameras[0][0], "webp")}" alt="">
@@ -118,12 +121,16 @@ function mountReplay(root, disposal) {
               </g>
             </svg>
           </div>
-        </div>
+        </div></div>
         <div class="sv-shade"></div>
         <p id="sv-keyboard" class="sv-visually-hidden" data-text="keyboard"></p>
         <div class="sv-viewbar">
-          <div class="sv-source" data-text="simulation"></div>
+          <button class="sv-details" type="button" aria-pressed="true" data-text="details"></button>
           <div class="sv-views" role="group" data-aria="angle">
+            <select class="sv-camera" data-aria="angle">
+              ${cameras.map(([, label], index) => `<option value="${index}" data-text="${label}"></option>`).join("")}
+              ${!disposal || disposal.poses ? '<option value="plan" data-text="plan"></option>' : ""}
+            </select>
             <div class="sv-switch">
               ${cameras.map(([, label], index) => `<button type="button" data-angle="${index}" data-text="${label}" aria-pressed="${index === 0}"></button>`).join("")}
               ${!disposal || disposal.poses ? '<button type="button" class="sv-plan-toggle" data-text="plan" aria-pressed="false"></button>' : ""}
@@ -195,6 +202,11 @@ function mountReplay(root, disposal) {
   const quality = pick(".sv-quality");
   const plan = pick(".sv-plan");
   const planToggle = pick(".sv-plan-toggle");
+  const cameraSelect = pick(".sv-camera");
+  cameraSelect.addEventListener("change", () => {
+    if (cameraSelect.value === "plan") setPlan(true);
+    else changeAngle(Number(cameraSelect.value));
+  });
   const logNote = pick(".sv-note");
   const traceLegend = pick(".sv-trace");
   const chapterButtons = [...root.querySelectorAll("[data-chapter]")];
@@ -283,7 +295,7 @@ function mountReplay(root, disposal) {
       timeLabel.textContent = `${stamp(time)} / ${stamp(end)}`;
     }
     progress.style.width = `${time / end * 100}%`;
-    traceLegend.hidden = !plan.hidden ? time < 0.04 : Boolean(disposal) || index === 1 || time >= 41.32;
+    traceLegend.hidden = !plan.hidden ? time < 0.04 : Boolean(disposal) || angle === 0 || index === 1 || time >= 41.32;
     if (!plan.hidden) paintPlan();
     const playback = playing ? "pause" : atEnd() ? "replay" : "play";
     if (play.dataset.icon !== playback) {
@@ -324,7 +336,13 @@ function mountReplay(root, disposal) {
     // The two sensor frames occupy the right fifth of each encoded frame.
     const width = main.videoWidth / 5;
     const height = width * 9 / 16;
-    sensorViews.forEach((ctx, i) => ctx?.drawImage(main, width * 4, i * height, width, height, 0, 0, 192, 108));
+    sensorViews.forEach((ctx, i) => {
+      if (!ctx) return;
+      const canvas = ctx.canvas;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      ctx.drawImage(main, width * 4, i * height, width, height, 0, 0, width, height);
+    });
   }
 
   function nextFrame() {
@@ -410,6 +428,7 @@ function mountReplay(root, disposal) {
     if (next === angle) return;
     angle = next;
     selectCameraControls();
+    paint();
     if (!connected) {
       connect();
       return;
@@ -419,6 +438,7 @@ function mountReplay(root, disposal) {
   }
 
   function selectCameraControls() {
+    cameraSelect.value = plan.hidden ? String(angle) : "plan";
     for (const button of viewButtons) {
       const selected = plan.hidden && Number(button.dataset.angle) === angle;
       button.setAttribute("aria-pressed", String(selected));
@@ -492,8 +512,8 @@ function mountReplay(root, disposal) {
   }
 
   function clampOffset() {
-    const maxX = (zoom - 1) * stage.clientWidth / 2;
-    const maxY = (zoom - 1) * stage.clientHeight / 2;
+    const maxX = (zoom - 1) * picture.clientWidth / 2;
+    const maxY = (zoom - 1) * picture.clientHeight / 2;
     offset = [Math.max(-maxX, Math.min(maxX, offset[0])), Math.max(-maxY, Math.min(maxY, offset[1]))];
   }
 
@@ -541,6 +561,11 @@ function mountReplay(root, disposal) {
     pause();
   }, bindings);
 
+  const details = pick(".sv-details");
+  details.addEventListener("click", () => {
+    const hidden = stage.classList.toggle("sv-clean");
+    details.setAttribute("aria-pressed", String(!hidden));
+  });
   play.addEventListener("click", togglePlayback);
   for (const button of chapterButtons) button.addEventListener("click", () => seek(chapters[Number(button.dataset.chapter)].start));
   for (const button of viewButtons) button.addEventListener("click", () => changeAngle(Number(button.dataset.angle)));
@@ -575,7 +600,7 @@ function mountReplay(root, disposal) {
     const commands = {
       ArrowLeft: () => stepAngle(-1),
       ArrowRight: () => stepAngle(1),
-      ArrowUp: () => changeAngle(2),
+      ArrowUp: () => changeAngle(disposal ? 2 : 3),
       ArrowDown: () => changeAngle(0),
       "+": () => zoomBy(1),
       "=": () => zoomBy(1),
@@ -626,7 +651,7 @@ function mountReplay(root, disposal) {
   applyView();
   localize();
   let observer;
-  if (location.hash === "#simulation" && root.dataset.takeInitial) connect();
+  if (location.hash === "#simulation" && !root.closest("details:not([open])")) connect();
   if ("IntersectionObserver" in window) {
     observer = new IntersectionObserver(([entry]) => {
       if (scope.signal.aborted) return;

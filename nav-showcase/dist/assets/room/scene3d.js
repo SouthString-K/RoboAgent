@@ -3,7 +3,7 @@
   const T = window.THREE;
   const DETAIL_TILES = { wood: .6, fabric: .12, metal: .3, plaster: 1, sand: .4, gravel: .5 };
   const PRESETS = {
-    overview: { look: [-4.7, -3.5, 0], offset: [40.7, -18, 38.6] },
+    overview: { look: [-4.7, -3.5, 0], offset: [-48, 25, 45] },
     perspective: { look: [4.55, -.95, .65], offset: [-6.5, -7, 5.6] },
     top: { look: [-4.6, -2.4, 0], offset: [.001, 0, 49] },
   };
@@ -225,6 +225,55 @@
     return { scene, walls };
   }
 
+  // Keep the registered Real2Sim surfaces for the texture reprojection control.
+  // The default layer uses the same millimetre mesh as the walk-through.
+  async function buildBlenderLab(model) {
+    const raw = Uint8Array.from(atob(model.vertices), c => c.charCodeAt(0));
+    const coords = new Int16Array(raw.buffer);
+    const indices = new Uint32Array(Uint8Array.from(atob(model.indices), c => c.charCodeAt(0)).buffer);
+    const position = new Float32Array(model.vertexCount*3);
+    const colors = new Float32Array(model.vertexCount*3);
+    const uv = new Float32Array(model.vertexCount*2);
+    const linear = value => Math.pow(value / 255, 2.2);
+    for (let i=0; i<model.vertexCount; i++) {
+      for (let j=0; j<3; j++) {
+        position[i*3+j] = coords[i*model.stride/2+j]*.001;
+        colors[i*3+j] = linear(raw[i*model.stride+6+j]);
+      }
+      uv[i*2] = (position[i*3]+19.25)/29.2;
+      uv[i*2+1] = (position[i*3+1]+24.1)/43.4;
+    }
+    const floor = [], interior = [];
+    for (let i=0; i<indices.length; i+=3) {
+      const a=indices[i], b=indices[i+1], c=indices[i+2];
+      // Cut away the ceiling, windows and high shell for the overhead camera.
+      if (Math.max(position[a*3+2],position[b*3+2],position[c*3+2]) > 2.88) continue;
+      const batch = raw[a*model.stride+9] === 1 ? floor : interior;
+      batch.push(a,b,c);
+    }
+    const surface = await new T.TextureLoader().loadAsync(model.floor);
+    surface.encoding = T.sRGBEncoding;
+    surface.anisotropy = 4;
+    const scene = new T.Scene();
+    for (const batch of [floor,interior]) {
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute('position', new T.BufferAttribute(position,3));
+      geometry.setIndex(batch);
+      const material = batch === floor
+        ? new T.MeshBasicMaterial({map:surface,side:T.DoubleSide})
+        : new T.MeshStandardMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
+      if (batch === floor) geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
+      else geometry.setAttribute('color',new T.BufferAttribute(colors,3));
+      scene.add(new T.Mesh(geometry,material));
+    }
+    const sky = new T.HemisphereLight(0xfffdfa,0xc3c8d5,1.55);
+    sky.position.set(0,0,1);
+    const sun = new T.DirectionalLight(0xfff8ed,2.1);
+    sun.position.set(-8,-13,24);
+    scene.add(sky,sun);
+    return scene;
+  }
+
   async function buildCloud(data) {
     const buffer = await inflateBase64(data.data);
     const storedPositions = new Int16Array(buffer, 0, data.points * 3);
@@ -347,6 +396,7 @@
     controls.zoomSpeed = .8;
     const { scene, walls } = await buildSimulation(simulationData);
     const taskTexture = await taskTexturing(scene, atlas);
+    const lab = window.EnvironmentBaseModel ? await buildBlenderLab(window.EnvironmentBaseModel) : scene;
     let cloud;
     let blend = 0;
     let pending = false;
@@ -391,11 +441,12 @@
       if (cloud) {
         cloud.material.uniforms.pointScale.value = canvas.height * .108 / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
       }
-      if (!cloud || blend === 0) renderer.render(scene, camera);
+      const model = calibrated || taskTexture.value ? scene : lab;
+      if (!cloud || blend === 0) renderer.render(model, camera);
       else if (blend === 1) renderer.render(cloud.scene, camera);
       else {
         renderer.setRenderTarget(first);
-        renderer.render(scene, camera);
+        renderer.render(model, camera);
         renderer.setRenderTarget(second);
         renderer.render(cloud.scene, camera);
         renderer.setRenderTarget(null);

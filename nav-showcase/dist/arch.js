@@ -25,14 +25,14 @@
 
   /* ---------- software hierarchy ---------- */
   const LANES = [
-    { k: "A", c: "var(--arch-a)", zh: "上层智能体", en: "Upper agent", kzh: "上层", ken: "Upper", p: "Kimi · Planner", nz: "", ne: "" },
-    { k: "B", c: "var(--arch-b)", zh: "中层执行", en: "Middle execution", kzh: "中层", ken: "Middle", p: "Map · Navigation · VLA", nz: "", ne: "" },
-    { k: "C", c: "var(--arch-c)", zh: "底层控制", en: "Lower control", kzh: "底层", ken: "Lower", p: "SuperLocoV3", nz: "50 Hz · 姿态与指令监控", ne: "50 Hz · safety watchdog" },
+    { k: "A", c: "var(--arch-a)", zh: "上层智能体", en: "Planner", kzh: "上层", ken: "Upper", p: "Kimi · Planner", nz: "", ne: "" },
+    { k: "B", c: "var(--arch-b)", zh: "中层执行", en: "Execution", kzh: "中层", ken: "Middle", p: "Map · Navigation · VLA", nz: "", ne: "" },
+    { k: "C", c: "var(--arch-c)", zh: "底层控制", en: "Control", kzh: "底层", ken: "Lower", p: "SuperLocoV3", nz: "50 Hz · 姿态与指令监控", ne: "50 Hz · safety watchdog" },
   ];
   const STEPS = [
     /* A · Agent_system / upper_agent */
     { l: 0, t0: 0, t1: 2.8, zh: "匹配任务模板", en: "Instruction template", szh: "通用指令 → 任务槽位", sen: "generic prompt → task slots", kzh: "模板", ken: "Template" },
-    { l: 0, t0: 2.8, t1: 6.0, zh: "关键词匹配 / Kimi 解析", en: "Keyword fast path / Kimi parse", szh: "识别目标、来源与接收者", sen: "resolve object, source and recipient", kzh: "快路径 | Kimi", ken: "Keyword | Kimi" },
+    { l: 0, t0: 2.8, t1: 6.0, zh: "解析指令", en: "Parse request", szh: "识别目标、来源与接收者", sen: "resolve object, source and recipient", kzh: "快路径 | Kimi", ken: "Keyword | Kimi" },
     { l: 0, t0: 6.0, t1: 9.0, zh: "技能派发", en: "Skill dispatch", szh: "skill(args, state) 统一接口", sen: "skill(args, state) uniform API", kzh: "派发", ken: "Dispatch" },
     { l: 0, t0: 9.0, t1: 18.6, zh: "等待执行 · 监听状态", en: "Await execution · monitor", szh: "技能状态与证据回传", sen: "skill status & evidence", kzh: "监听", ken: "Monitor" },
     { l: 0, t0: 18.6, t1: 20, zh: "重试与最终反馈", en: "Retries & final feedback", szh: "证据不足 → 重试，否则完成", sen: "evidence → retry, else done", kzh: "重试 / 反馈", ken: "Retry / feedback" },
@@ -55,7 +55,7 @@
     { t: 17.0, kind: "down", from: 1, to: 2, c: "var(--arch-c)", zh: "调用", en: "invoke" },
     { t: 18.6, kind: "back", from: 2, to: 0, c: "var(--arch-a)", zh: "证据", en: "evidence" },
   ];
-  const PROMPT = { zh: "读取场景，安排下一步", en: "Plan the next step" };
+  const PROMPT = { zh: "把水递给医生", en: "Bring the doctor water" };
 
   const isEn = () => (document.documentElement.lang || "").toLowerCase().startsWith("en");
   const el = (tag, cls, attrs) => {
@@ -87,7 +87,7 @@
     '        <button class="arch-go" type="submit"></button>',
     '      </div>',
     '    </form>',
-    '    <p class="arch-note" data-zh="调度示意" data-en="Scheduling example"></p>',
+    '    <p class="arch-note" data-zh="调度示意 · 不执行新指令" data-en="Illustration only · no task is run"></p>',
     '    <figure class="arch-tile arch-tile--rgb"><div class="arch-tile-in"><img src="assets/evidence/stack-rgb.webp" alt="" decoding="async"></div><figcaption><i></i><span data-zh="桌面观察 · RGB" data-en="Tabletop observation · RGB"></span></figcaption></figure>',
     '    <figure class="arch-tile arch-tile--depth"><div class="arch-tile-in"><img src="assets/evidence/stack-depth.webp" alt="" decoding="async"></div><figcaption><i></i><span data-zh="桌面观察 · 深度" data-en="Tabletop observation · depth"></span></figcaption></figure>',
     '  </div>',
@@ -367,7 +367,7 @@
     nowG.appendChild(svg("rect", { class: "arch-now-chip", x: g.NOW - 24, y: 3, width: 48, height: 18, rx: 9 }));
     nowG.appendChild(bi(svg("text", { class: "arch-now-t", x: g.NOW, y: 15.5, "text-anchor": "middle" }), "现在", "NOW"));
     svgEl.appendChild(nowG);
-    applyLang(true);
+    applyLang();
   }
 
   /* ---------- recorded gait strip: only shown when every pose really loads ---------- */
@@ -403,7 +403,7 @@
   let promptDirty = false;
   let lastRead = "";
 
-  function applyLang(skipTranslate) {
+  function applyLang() {
     const en = isEn();
     root.querySelectorAll("[data-zh]").forEach((n) => {
       const v = en ? n.dataset.en : n.dataset.zh;
@@ -416,16 +416,13 @@
     input.placeholder = en ? "Type a generic request…" : "输入一条通用指令…";
     input.setAttribute("aria-label", en ? "Generic request" : "通用指令");
     goBtn.textContent = en ? "Replay" : "重放";
-    goBtn.setAttribute("aria-label", en ? "Replay the stack timeline" : "重放栈时间线");
+    goBtn.setAttribute("aria-label", en ? "Replay the stack timeline" : "重放调度过程");
     playBtn.setAttribute("aria-label", playing ? (en ? "Pause animation" : "暂停动画") : (en ? "Play animation" : "播放动画"));
     restartBtn.setAttribute("aria-label", en ? "Restart timeline" : "重新开始");
     scrub.setAttribute("aria-label", en ? "Scrub timeline" : "拖动时间线");
     desc.textContent = en
-      ? "Scheduling example of the onboard stack. Upper agent: instruction template, keyword fast path or Kimi structured parse, skill dispatch, retries and final feedback. Middle execution: semantic map and perception, valid interaction stance, Nav2 or learned RL navigation, visual servo, SmolVLA grasp and handover skills, evidence report. Lower control: SuperLocoV3 continuous 50 Hz locomotion, arm mux, watchdog and stop, joint output. The gait strip is a recorded pose sequence and the joint curves are a recorded trace."
-      : "栈的调度示意。上层智能体：匹配任务模板、关键词快路径或 Kimi 结构化解析、技能派发、重试与最终反馈。中层执行：语义地图与感知、有效交互位姿、Nav2 / 强化学习导航、视觉伺服、SmolVLA 抓取与递送技能、证据回传。底层控制：SuperLocoV3 连续 50 Hz 步态、切换手臂控制权、看门狗与停止、关节输出。步态条为实录姿态序列，关节曲线为实录数据。";
-    if (!skipTranslate && typeof window.roboTranslate === "function") {
-      try { window.roboTranslate(); } catch (err) { /* page owner helper failed; local labels already applied */ }
-    }
+      ? "Upper: parse the instruction by template, keyword or Kimi, dispatch skills, then retry or finish on the evidence they return. Middle: semantic map, stance selection, Nav2 or RL navigation, visual servo, SmolVLA grasp and handover. Lower: SuperLocoV3 sends joint targets at 50 Hz and owns the arm mux and the stop. Gait strip and joint curves are recorded."
+      : "上层：用模板、关键词或 Kimi 解析指令，派发技能，按回传的证据重试或收尾。中层：语义地图、选站位、Nav2 / RL 导航、视觉伺服、SmolVLA 抓取与递送。底层：SuperLocoV3 以 50 Hz 输出关节目标，同时掌管手臂控制权和急停。步态条与关节曲线均为实录。";
     refs.present.forEach((p) => { p.key = ""; });
     refs.steps.forEach((r) => { r.state = ""; });
     refs.cons.forEach((r) => { r.state = ""; });
@@ -617,6 +614,6 @@
   }
 
   layout();
-  applyLang(true);
+  applyLang();
   sync();
 })();

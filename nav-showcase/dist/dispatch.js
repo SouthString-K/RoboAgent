@@ -178,11 +178,15 @@
     replayVideo.src=source+".mp4";
     replayVideo.load();
     renderReplay();
-    if(location.protocol!=="file:"){
-      try{
-        const response=await fetch(source+".json");
-        if(!response.ok)throw Error(response.status);
-        const data=await response.json();
+    try {
+        let data;
+        if (window.loadOfflineData) {
+          data = (await window.loadOfflineData()).replays[key];
+        } else {
+          const response=await fetch(source+".json");
+          if(!response.ok)throw Error(response.status);
+          data=await response.json();
+        }
         if(data?.recipient!==key)throw Error("Unexpected recipient");
         entry.data=data;
         entry.samples=timeSeries(data.samples);
@@ -190,7 +194,8 @@
           && Number.isFinite(sample.robot_xy[0]) && Number.isFinite(sample.robot_xy[1]));
         entry.routes=timeSeries(data.routes);
         entry.overviews=entry.routes.filter(route=>Array.isArray(route.overview) && route.overview.length>1);
-      }catch{}
+    } catch {
+      // The video remains available even if the synchronized metadata is missing.
     }
     entry.metadataDone=true;
     if(replay===entry)renderReplay();

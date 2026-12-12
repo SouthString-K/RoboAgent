@@ -1,4 +1,4 @@
-/* Static Real2Sim floor, walls and furnishings for the shared WebGL2 viewer.
+/* Blender laboratory, simplified for interactive viewing for the shared WebGL2 viewer.
  * Load base-model.js first. Coordinates are in metres, Z up.
  * Camera basis is column-major world-to-OpenCV camera, with positive depth Z.
  */
@@ -13,6 +13,8 @@
   precision highp float;
   layout(location = 0) in vec3 positionMillimetres;
   layout(location = 1) in vec3 color;
+  layout(location = 2) in float surface;
+  flat out int kind;
   uniform mat3 basis;
   uniform vec3 eye;
   uniform vec2 viewport, focal, principal;
@@ -29,6 +31,7 @@
     float clipZ = ((far + near) * camera.z - 2. * far * near) / (far - near);
     gl_Position = vec4(screen.x / viewport.x, -screen.y / viewport.y, clipZ, camera.z);
     baseColor = color;
+    kind = int(surface);
     worldPosition = world;
     cameraDepth = camera.z;
   }`;
@@ -36,9 +39,39 @@
   const colorSource = `#version 300 es
   precision highp float;
   in vec3 baseColor;
+  in vec3 worldPosition;
+  in float cameraDepth;
+  flat in int kind;
+  uniform vec3 eye;
+  uniform sampler2D floorMap;
   out vec4 result;
   void main() {
-    result = vec4(baseColor, 1.);
+    vec3 p = worldPosition;
+    if (eye.z > 3.1 && p.z > 3.035) discard;
+    vec3 normal = normalize(cross(dFdx(p), dFdy(p)));
+    vec3 view = normalize(eye - p);
+    if (dot(normal, view) < 0.) normal = -normal;
+    vec3 light = normalize(vec3(-.44, -.4, .78));
+    float key = dot(normal, light);
+    float exposure = .83 + .19*key + .09*normal.z;
+    vec3 color = baseColor*exposure;
+    if (kind == 1) {
+      vec2 uv = (p.xy + vec2(19.25,24.1))/vec2(29.2,43.4);
+      color = texture(floorMap,uv).rgb;
+      color *= .93+.08*pow(1.-abs(view.z),2.);
+    } else if (kind == 2) {
+      vec2 cell = vec2(abs(normal.x) > .5 ? p.y : p.x,p.z)/.045;
+      if (length(fract(cell)-.5)<.235 && cameraDepth<13.) discard;
+      color *= 1.05;
+    } else if (kind == 3) {
+      color = vec3(1.);
+    } else if (kind == 4) {
+      color += vec3(.18,.23,.25)*pow(1.-max(0.,dot(view, normal)),3.);
+    } else if (kind == 5) {
+      color += .34*pow(max(dot(normal,normalize(view+light)),0.),28.);
+    }
+    if (kind != 1) color *= .72+.28*smoothstep(0.,.24,p.z);
+    result = vec4(mix(color, vec3(.63,.69,.75), .12*smoothstep(6.,40.,cameraDepth)),1.);
   }`;
 
   const biasedDepthSource = `#version 300 es
@@ -91,7 +124,7 @@
       gl.deleteProgram(program);
       throw Error(reason);
     }
-    const names = ['basis', 'eye', 'viewport', 'focal', 'principal', 'planes', 'regionCount', 'minima[0]', 'maxima[0]'];
+    const names = ['floorMap','basis', 'eye', 'viewport', 'focal', 'principal', 'planes', 'regionCount', 'minima[0]', 'maxima[0]'];
     return {
       handle: program,
       locations: Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)])),
@@ -119,6 +152,8 @@
       gl.vertexAttribPointer(0, 3, gl.SHORT, false, model.stride, 0);
       gl.enableVertexAttribArray(1);
       gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, model.stride, 6);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, false, model.stride, 9);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bytes(model.indices), gl.STATIC_DRAW);
     } finally {
@@ -191,6 +226,28 @@
     const minima = new Float32Array(REGION_LIMIT * 4);
     const maxima = new Float32Array(REGION_LIMIT * 4);
 
+    const texture = gl.createTexture();
+    const image = new Image();
+    const textureUnit = gl.getParameter(gl.ACTIVE_TEXTURE);
+    gl.activeTexture(gl.TEXTURE0);
+    const savedTexture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([147,146,144,255]));
+    gl.bindTexture(gl.TEXTURE_2D,savedTexture);
+    gl.activeTexture(textureUnit);
+    const ready = image.decode ? (async () => {
+      image.src = model.floor;
+      await image.decode();
+      const prev = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      const flip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);
+      gl.bindTexture(gl.TEXTURE_2D,prev);
+    })() : Promise.resolve();
+
     function draw({
       basis, eye, focal, principal, viewport = [gl.drawingBufferWidth, gl.drawingBufferHeight],
       near = NEAR, far = FAR, regions, clear = true, clearColor = [.094, .103, .105, 1],
@@ -200,6 +257,10 @@
       if (!(near > 0 && far > near)) throw Error('Invalid environment near and far planes');
       const regionCount = prepareRegions(regions, minima, maxima);
       const restore = preserve(gl);
+      const unit = gl.getParameter(gl.ACTIVE_TEXTURE);
+      gl.activeTexture(gl.TEXTURE0);
+      const previousTexture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
 
       function camera(program) {
         const u = program.locations;
@@ -217,11 +278,8 @@
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(x, y, width, height);
         gl.disable(gl.BLEND);
-        // Solids are outward-facing. A recorded camera can pass through an
-        // oversized wall proxy without that proxy's back faces filling the view.
-        gl.enable(gl.CULL_FACE);
-        gl.frontFace(gl.CCW);
-        gl.cullFace(gl.BACK);
+        // The Blender scene includes two-sided sheets and upholstery.
+        gl.disable(gl.CULL_FACE);
         gl.disable(gl.STENCIL_TEST);
         gl.disable(gl.POLYGON_OFFSET_FILL);
         gl.disable(gl.RASTERIZER_DISCARD);
@@ -252,11 +310,14 @@
           gl.drawElements(gl.TRIANGLES, model.indexCount, indexType, 0);
         }
       } finally {
+        gl.bindTexture(gl.TEXTURE_2D,previousTexture);
+        gl.activeTexture(unit);
         restore();
       }
     }
 
     function dispose() {
+      gl.deleteTexture(texture);
       gl.deleteBuffer(vertices);
       gl.deleteBuffer(indices);
       gl.deleteVertexArray(vao);
@@ -264,7 +325,7 @@
       gl.deleteProgram(bias.handle);
     }
 
-    return Object.freeze({ draw, dispose, bounds: model.bounds, near: NEAR, far: FAR });
+    return Object.freeze({ draw, ready, dispose, bounds: model.bounds, near: NEAR, far: FAR });
   }
 
   function depth(z, near = NEAR, far = FAR) {

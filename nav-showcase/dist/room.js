@@ -29,8 +29,8 @@
 
   const copy = {
     en: {
-      tabs: 'Room views', tab3d: 'Room overview & 3D', tabCamera: 'Matched camera views',
-      sim: 'Simulation', cloud: 'RGB-D point cloud', real: 'D455 RGB capture', area: 'Arena 02–07',
+      tabs: 'Room views', tab3d: 'Blender lab · 3D', tabCamera: 'Matched camera views',
+      sim: 'Blender model', cloud: 'RGB-D point cloud', real: 'D455 RGB capture', area: 'Arena 02–07',
       overview: 'Overview', perspective: 'Furniture area', top: 'Top-down',
       orbit: 'Drag to orbit · Scroll or pinch to zoom · Right-drag to pan',
       keyboard: 'Press F to fade', blend: 'Blend simulation and RGB-D point cloud',
@@ -41,23 +41,23 @@
       visual: 'The left view uses neighboring RGB-D frames and projects their colors into the held-out camera pose. Gaps use the simulation geometry.',
       visualGeometry: 'Both images use the D455 camera pose and intrinsics. The left view displays the underlying simulation model.',
       visualHybrid: 'Registered RGB colors the task desk and the sofa area. The rest of the model uses simulation materials. Both sides use the D455 camera pose and intrinsics.',
-      source: 'Orbit the simulation model, or switch to a matched camera to compare it with the D455 capture.',
+      source: 'Orbit the Blender lab or compare the original registered geometry with D455 frames.',
       previous: 'Previous viewpoint', next: 'Next viewpoint',
     },
     zh: {
-      tabs: '场景视图', tab3d: '场景总览与 3D', tabCamera: '同位姿相机对比',
-      sim: '仿真场景', cloud: 'RGB-D 实测点云', real: 'D455 实拍', area: 'Arena 02–07',
+      tabs: '场景视图', tab3d: 'Blender 场地 · 3D', tabCamera: '同位姿相机对比',
+      sim: 'Blender 模型', cloud: 'RGB-D 实测点云', real: 'D455 实拍', area: 'Arena 02–07',
       overview: '总览', perspective: '家具区', top: '俯视',
       orbit: '拖动旋转 · 滚动或双指缩放 · 右键拖动平移',
       keyboard: '按 F 键切换图层', blend: '混合仿真与 RGB-D 实测点云',
       hybrid: '任务区实景纹理', reconstruction: '全场 RGB-D 重建', geometry: '仿真几何', renderMode: '重建类型',
       split: '对比重建与实拍画面', full: '全屏', exit: '退出全屏',
       loading: '正在加载 3D…', still: '预设视图', canvas: '交互式场景模型',
-      watch: '观看视频', explore: '返回 3D 探索', tour: '仿真场地导览',
+      watch: '观看视频', explore: '返回 3D 探索', tour: 'Blender 场地导览',
       visual: '左侧将邻近 RGB-D 帧的观测投影到右侧实拍的相机位姿。缺少观测的区域由仿真几何补齐。',
       visualGeometry: '两个画面使用相同的 D455 相机位姿与内参。左侧显示数字孪生的仿真几何。',
       visualHybrid: '采集的 RGB 纹理配准到任务桌和沙发区，其余表面使用仿真材质。左右使用相同的 D455 相机位姿与内参。',
-      source: '拖动查看仿真场地。切换到同位姿相机对比，可将模型与 D455 实拍对照。',
+      source: '拖动查看 Blender 场地。实景纹理与同位姿对照沿用采集时的配准几何。',
       previous: '上一视点', next: '下一视点',
     },
   };
@@ -97,7 +97,7 @@
         <div class="room-stage" tabindex="0" aria-describedby="room-orbit-hint">
           <div class="room-grid" aria-hidden="true"></div>
           <div class="room-room-posters" aria-hidden="true">
-            <img class="room-static-sim" src="${asset('overview-sim.webp')}" alt="" decoding="async">
+            <img class="room-static-sim" src="${asset('../lab/overview.webp')}" alt="" decoding="async">
             <img class="room-static-cloud" alt="" decoding="async">
           </div>
           <canvas class="room-canvas" aria-hidden="true"></canvas>
@@ -264,8 +264,10 @@
       renderer?.preset(name);
     }
 
-    function usePoster(image, filename) {
-      const url = asset(filename);
+    function usePoster(image, filename, layerBlend = blend) {
+      // The registered cloud can be overlaid only on the original matched camera.
+      const overview = filename === 'overview-sim.webp' && !layerBlend;
+      const url = asset(overview ? '../lab/overview.webp' : filename);
       if (image.src !== url) image.src = url;
     }
 
@@ -291,7 +293,7 @@
     function setBlend(value, transition = false, useHybrid = false) {
       hybridEnabled = useHybrid;
       renderer?.hybrid(useHybrid);
-      usePoster(staticSim, `${preset}-${useHybrid ? 'hybrid' : 'sim'}.webp`);
+      usePoster(staticSim, `${preset}-${useHybrid ? 'hybrid' : 'sim'}.webp`, value);
       if (value) usePoster(staticCloud, `${preset}-cloud.webp`);
       if (value) loadCloud();
       cancelAnimationFrame(animate);
