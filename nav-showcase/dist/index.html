@@ -8,8 +8,8 @@
   <meta name="description" content="Unitree G1 的多阶段协同调度机器人系统。查看系统架构、实验室场景、真机行走测试和 Inspire FTP 灵巧手。">
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./arch.css">
-  <link rel="stylesheet" href="./evidence.css">
-  <link rel="stylesheet" href="./halo.css">
+  <link rel="stylesheet" href="./evidence.css?v=preload1">
+  <link rel="stylesheet" href="./halo.css?v=preload1">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -146,7 +146,7 @@
           </div>
           <p data-zh="测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。" data-en="A pedestrian crosses G1’s path several times. Watch how the robot’s stride and heading change as the two pass each other.">测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。</p>
         </div>
-        <video id="field-video" controls playsinline preload="metadata" width="1280" height="720"
+        <video id="field-video" controls playsinline preload="none" width="1280" height="720"
                aria-label="G1 与行人交错行走的真机测试" data-aria-zh="G1 与行人交错行走的真机测试" data-aria-en="Real-world test of G1 walking past a pedestrian"
                poster="./assets/field/g1-walking.webp" src="./assets/field/g1-walking.mp4"></video>
       </div>
@@ -196,6 +196,7 @@
       <a class="brand" href="#top"><img src="./assets/mark.svg" alt="" width="30" height="27">RoboAgent</a>
       <a href="./project-demo.html#method" data-zh="方法与数据" data-en="Methods and data">方法与数据</a>
       <a href="./project-demo.html#code" data-zh="代码节选" data-en="Code excerpts">代码节选</a>
+      <a id="present-link" href="./present/index.html" data-zh="准备离线演示" data-en="Prepare offline" hidden>准备离线演示</a>
       <a href="https://apple-aiml-research.github.io/ml-halo/" rel="noreferrer" data-zh="设计参考 · HALO" data-en="Design reference · HALO">设计参考 · HALO</a>
       <a class="link" href="#top"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
     </div>
@@ -206,10 +207,10 @@
       <span>MuJoCo × Blender</span>
       <button class="round" data-aria-zh="关闭影片" data-aria-en="Close movie" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <video preload="none" playsinline controls poster="./assets/sim/blender.webp"></video>
+    <video preload="none" playsinline controls poster="./assets/sim/blender.webp" src="./assets/sim/blender.mp4"></video>
   </dialog>
   <script defer src="./offline.js"></script>
-  <script src="./halo.js" defer></script>
+  <script src="./halo.js?v=preload1" defer></script>
   <script src="./lab.js" defer></script>
   <script src="./assets/evidence/stride-trace.js" defer></script>
   <script src="./arch.js" defer></script>

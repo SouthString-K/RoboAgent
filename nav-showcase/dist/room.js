@@ -81,7 +81,36 @@
     return scripts.get(file);
   }
 
+  // The room viewer and the atlas share the large Blender mesh. Load it
+  // once when either view is needed, without blocking the video controls.
+  const geometry = () => loadScript('../../environment/base-model.js');
+  function setupAtlas() {
+    const figure = document.querySelector('#site-model');
+    if (!figure) return;
+    let observer;
+    async function load() {
+      observer?.disconnect();
+      try {
+        await geometry();
+        await loadScript('../../atlas-iso.js');
+      } catch {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = document.documentElement.lang === 'en' ? 'Reload 3D model' : '重新加载三维模型';
+        retry.onclick = () => { retry.disabled = true; load(); };
+        figure.querySelector('.site-model-status').replaceChildren(retry);
+      }
+    }
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) load();
+      }, { rootMargin: '560px 0px' });
+      observer.observe(figure);
+    } else load();
+  }
+
   function start() {
+    setupAtlas();
     const host = document.querySelector('#room-viewer');
     if (!host || host.dataset.roomMounted) return;
     host.dataset.roomMounted = 'true';
@@ -394,7 +423,10 @@
       renderingAvailable = 'loading';
       refreshLayers();
       try {
-        await Promise.all([loadScript('three.js'), loadScript('humanoidRoomScene.js'), loadScript('humanoidRoomTexture.js')]);
+        await Promise.all([
+          loadScript('three.js'), loadScript('humanoidRoomScene.js'), loadScript('humanoidRoomTexture.js'),
+          geometry().catch(() => {}) // The viewer can still draw its measured room on failure.
+        ]);
         await Promise.all([loadScript('orbit-controls.js'), loadScript('scene3d.js')]);
         renderer = await window.humanoidCreateRoom(canvas, window.humanoidRoomScene, window.humanoidRoomTexture);
         delete window.humanoidRoomScene;
