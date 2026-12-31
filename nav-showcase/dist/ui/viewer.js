@@ -200,6 +200,22 @@
       const geom=new THREE.BufferGeometry();
       const vertices=Float32Array.from(new Int16Array(raw,offset,n*3),x=>x/50000);
       geom.setAttribute('position',new THREE.BufferAttribute(vertices,3));
+      // The mesh archive keeps positions and indices compact, so add a small
+      // local UV projection for materials that carry the Inspired hand finish.
+      // A bounding-box projection stays stable for every individual hand link.
+      const uv=new Float32Array(n*2);
+      let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
+      for(let k=0;k<n;k++){
+        const x=vertices[k*3],z=vertices[k*3+2];
+        xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);
+        zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);
+      }
+      const sx=Math.max(xmax-xmin,.0001),sz=Math.max(zmax-zmin,.0001);
+      for(let k=0;k<n;k++){
+        uv[k*2]=(vertices[k*3]-xmin)/sx;
+        uv[k*2+1]=(vertices[k*3+2]-zmin)/sz;
+      }
+      geom.setAttribute('uv',new THREE.BufferAttribute(uv,2));
       geom.setIndex(new THREE.BufferAttribute(new Uint16Array(raw,fo,length),1));
       geom.computeVertexNormals();geom.computeBoundingSphere();
       return {j,mat,geom,name};
@@ -213,10 +229,22 @@
     groups.forEach(g=>root.add(g));
     const alloy=(color,specular,shininess)=>new THREE.MeshPhongMaterial({color:new THREE.Color(color).convertSRGBToLinear(),specular:new THREE.Color(specular).convertSRGBToLinear(),shininess,side:THREE.DoubleSide});
     const black=alloy(0x1b1b1b,0x34373b,35),silver=alloy(light?0x94999e:0xb0b4ba,0x81898b,31),lens=alloy(0x1a2226,0x8aa6a4,38);
+    function finishTexture(base,edge){
+      const c=document.createElement('canvas');c.width=c.height=192;
+      const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,c.width,c.height);
+      g.globalAlpha=.23;g.strokeStyle=edge;g.lineWidth=2;
+      for(let i=-192;i<384;i+=12){g.beginPath();g.moveTo(i,0);g.lineTo(i+192,192);g.stroke()}
+      g.globalAlpha=.16;g.lineWidth=1;
+      for(let y=4;y<192;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(192,y);g.stroke()}
+      const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+      tex.repeat.set(3.5,3.5);tex.anisotropy=2;return tex;
+    }
+    const inspire=alloy(0xd0d1cf,0x626462,26);inspire.map=finishTexture('#b9bbb9','#4b4e4c');inspire.bumpMap=inspire.map;inspire.bumpScale=.018;inspire.needsUpdate=true;
+    const tactile=alloy(0x3e4140,0x2a2c2b,24);tactile.map=finishTexture('#3f4241','#1e2120');tactile.bumpMap=tactile.map;tactile.bumpScale=.012;tactile.needsUpdate=true;
     const materials={
-      g1_titanium:silver,ftp_shell:alloy(0xeae7e5,0x605f5f,20),g1_carbon:black,mid360:alloy(0x282d2f,0x797f84,50),
+      g1_titanium:silver,ftp_shell:inspire,g1_carbon:black,mid360:alloy(0x282d2f,0x797f84,50),
       d435_lens:lens,d455_optics:lens,d455_housing:alloy(0x3e3c3a,0x6a625e,28),fastener_steel:silver,d455_bracket:silver,
-      ftp_tactile:alloy(0x47443f,0x393733,26),ftp_joint:black,d455_glass:alloy(0x101417,0x394243,70)
+      ftp_tactile:tactile,ftp_joint:black,d455_glass:alloy(0x101417,0x394243,70)
     };
     // Soft graphite picks up the room lights. No outlines or emissive trim.
     const graphite=alloy(0x353638,0x656361,31);
