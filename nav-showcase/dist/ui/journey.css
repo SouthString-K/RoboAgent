@@ -1,0 +1,182 @@
+/* The lab player occupies its own slot before, during and after the opening shot. */
+:root{--shared-ease:cubic-bezier(.2,.75,.18,1);--curve:cubic-bezier(.64,.04,.19,1)}
+.runway{height:0;background:var(--ground);pointer-events:none}
+.lab-slot{position:relative;aspect-ratio:16/9;width:100%;flex:none}
+.lab-slot .lab-screen:not(:fullscreen,.pseudo-full,.flying){position:absolute;inset:0;height:100%}
+#system .intro{align-items:start;gap:20px}
+#system{padding-top:clamp(56px,5.45vw,96px);scroll-margin-top:-18px}
+#system .intro{margin-bottom:clamp(31px,3.15vw,52px)}
+#system .lab-col{align-self:start}
+#system .intro p{line-height:1.52}
+#menu{position:relative}
+#home h1{white-space:nowrap}
+#home h1 span{display:inline-block}
+#home .brand,.brand{color:var(--ink)}
+#header{z-index:20}
+.header-bar{position:relative}
+#home .take:not(.is-portrait) video{filter:saturate(.95)}
+#home:is(:fullscreen,.pseudo-full) .take video{filter:none}
+#home .snip img{transition:opacity .28s,transform .45s var(--shared-ease)}
+#home .snip:hover img{transform:scale(1.04)}
+#header:after{position:absolute;content:"";bottom:-1px;height:1px;background:var(--accent);inset-inline:0;transform-origin:0 50%;transform:scaleX(var(--read,0));pointer-events:none}
+#menu .itinerary,.rail{position:absolute;display:block;pointer-events:none;z-index:2}
+#menu .itinerary{inset:auto auto 0 0;background:var(--accent);border-radius:2px;height:2px;opacity:0}
+#menu.tracked a:after{display:none}
+#menu.tracked .itinerary{transition:transform .55s var(--shared-ease),width .54s var(--shared-ease),opacity .21s}
+.choices,.frames{position:relative}
+.rail{top:0;left:0;box-shadow:inset 0 0 0 2px var(--accent);transition:width .58s var(--shared-ease),height .45s var(--shared-ease),transform .58s var(--shared-ease),opacity .22s}
+.frames .rail:after{content:"";position:absolute;inset:auto 0 -7px;height:2px;border-radius:5px;background:var(--accent)}
+.tracked .choice[aria-pressed=true] .choice-pic:after,.tracked .snip[aria-pressed=true]:before{opacity:0}
+.tracked .snip[aria-pressed=true]:after{box-shadow:none}
+#header .brand:focus-visible{outline-offset:6px}
+@media(min-width:901px){
+  .chapter:not(.system) .intro>div{display:grid;grid-template-columns:1fr minmax(46%,.96fr);column-gap:clamp(30px,4.75vw,76px);align-items:end;width:100%}
+  .chapter .intro>div p{margin:0}
+  #system .intro{display:grid;grid-template-columns:minmax(0,.872fr) minmax(0,1fr);row-gap:18px;column-gap:clamp(22px,2.25vw,42px);align-items:center}
+  #system .intro>div{display:contents}
+  #system .intro h2{font-size:clamp(2.6rem,3.83vw,4.04rem)}
+  #system .intro p{grid-column:2;grid-row:1 / 3;align-self:center}
+  #system .intro button{grid-row:2;grid-column:1;justify-self:start;min-height:38px;font-size:.886rem}
+  #system .system-pair h3{margin-bottom:18px}
+}
+@media(max-width:900px){
+  .header-bar{position:static}
+  #menu{position:absolute}
+  #menu .itinerary{display:none}
+  #system .intro{gap:16px}
+  #system .intro h2{font-size:clamp(1.96rem,6.3vw,3.5rem)}
+  #system .intro p{margin-top:14px}
+  #system .intro button{min-height:36px;padding-inline:12px}
+  #system{padding-top:47px}
+}
+@media(max-width:700px){.rail{box-shadow:inset 0 0 0 1.65px var(--accent)}.frames .rail:after{bottom:-5px}}
+@media(min-width:901px) and (min-height:660px) and (max-height:835px){
+  .chapter{padding-block:clamp(78px,9.6vh,90px)}
+  #system{padding-top:5.6vh}
+  #system .intro{margin-bottom:4.7vh}
+  #system .intro p{font-size:clamp(1rem,1.15vw,1.22rem)}
+  #system .stack{min-height:220px}
+  #system .wide-controls{padding-top:14px}
+  .training{padding-bottom:0}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes focus-title{from{opacity:0;filter:blur(13px);transform:translate3d(-.055em,.28em,0) scale(.976)}to{opacity:1;filter:blur(0);transform:translate3d(0,0,0) scale(1)}}
+  @keyframes arrive{from{opacity:0;transform:translate3d(0,21px,0)}to{opacity:1;transform:none}}
+  @keyframes pop-down{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes open-frame{from{opacity:.56;transform:scale(1.052)}to{opacity:1;transform:none}}
+  @keyframes settle{from{opacity:0;translate:0 32px;scale:.96}to{opacity:1;translate:0;scale:1}}
+  #home h1 span{animation:focus-title .96s var(--shared-ease) backwards;transform-origin:0 50%}
+  #home h1 .nexus{animation-delay:.1s}
+  #home .lockup p,#home .hero-actions,#home .shot-label,#home .reel-keys,#home .reel-track{animation:arrive .83s var(--shared-ease) .18s backwards}
+  #home .hero-actions{animation-delay:.26s}
+  #home .shot-label,#home .reel-keys,#home .reel-track{animation-delay:.39s}
+  #home .snip,.frames .rail{animation:settle .68s var(--shared-ease) calc(.32s + var(--order,0)*38ms) backwards}
+  .header-bar{animation:pop-down .7s var(--shared-ease) .05s backwards}
+  #home .take:first-child{animation:open-frame 1.35s var(--shared-ease) backwards}
+  .menu-open #menu a{animation:arrive .46s var(--shared-ease) calc(.036s * var(--order,0)) backwards}
+  html.travel{scroll-behavior:auto}
+  .travel .runway{height:clamp(158px,35svh,430px)}
+  .travel #home[inert] :is(.hero-content,.reel){pointer-events:none;visibility:hidden}
+  /* The scroll-linked camera and the native anchor algorithm otherwise try
+     to correct the same position during section entrances. */
+  html.travel{overflow-anchor:none}
+  /* Bringing a cover control into view should reveal its whole shot.
+     Aligning it against the header would already dismiss the cover. */
+  .travel #home :is(button,input){scroll-margin-block-start:80svh}
+  .travel #home:not(:fullscreen,.pseudo-full){overflow:visible;z-index:2}
+  .travel #home:not(:fullscreen,.pseudo-full) .cinema{
+    position:fixed;inset:0;overflow:hidden;height:var(--open-height,100svh);
+    opacity:var(--shot-alpha,1);transform-origin:68% 42%;transform:scale(var(--push,1));
+  }
+  .travel #home:not(:fullscreen,.pseudo-full) .hero-content{
+    transform:translate3d(0,var(--copy-rise,0),0);
+    opacity:var(--copy-alpha,1)
+  }
+  .travel #home:not(:fullscreen,.pseudo-full) .reel{
+    transform:translate3d(0,var(--film-rise,0),0);opacity:var(--film-alpha,1)
+  }
+  .travel #home.cover-out:not(:fullscreen,.pseudo-full) .cinema{visibility:hidden}
+  .travel #home.cover-out:not(:fullscreen,.pseudo-full){pointer-events:none}
+  .travel #lab-screen.flying:not(:fullscreen,.pseudo-full){
+    position:fixed;z-index:6;top:0;left:0;max-height:none;max-width:none;aspect-ratio:auto;
+    transform-origin:0 0;will-change:transform;pointer-events:none
+  }
+  #lab-screen.flying:not(.projecting){clip-path:inset(0 0 0 100%)}
+  #lab-screen.flying > video{
+    inset:46% auto auto 50%;height:auto;width:100%;aspect-ratio:16/9;
+    object-fit:cover;transform-origin:50% 46%;will-change:transform
+  }
+  #lab-screen.flying .floating,#lab-screen.flying .hit{visibility:hidden}
+  #lab-screen.flying .lab-toast{bottom:0;left:0;transform-origin:0 100%;backdrop-filter:none}
+  /* The wipe travels from the right. Reveal the label after its left edge. */
+  #lab-screen.flying:not(.projecting) .lab-toast{opacity:0}
+  #lab-screen.flying.projecting .lab-toast{transition:opacity .14s ease-out .38s}
+  #header.scrolled.moving{backdrop-filter:none;background:#fffffff2}
+  .travel #system .intro{
+    opacity:var(--intro-alpha,1);translate:0 var(--intro-lift,0px)
+  }
+  .travel #system .lab-col h3{opacity:var(--label-alpha,1);translate:0 var(--pair-rise,0px)}
+  .travel #system .stack-col h3{opacity:var(--side-label-alpha,1)}
+  .travel #system .stack-col{
+    opacity:var(--stack-alpha,1);translate:var(--stack-dx,0px) var(--pair-rise,0px)
+  }
+  .travel #system .signals{clip-path:inset(0 var(--reveal-edge,0%) 0 0)}
+  #system .sensors>*{opacity:var(--feed-alpha,1);transform:translateY(var(--feed-rise,0))}
+  .travel #system .note-row,.travel #system #signal-stage>.transport{
+    opacity:var(--stack-alpha,1)
+  }
+  /* Only the destination needs a staged entrance on a long chapter jump. */
+  .chapter.passing :is(.enter-set,.chapters .chapter-link,.scene-tools>*,.nav-inset){
+    transition:none!important;animation:none!important;opacity:1!important;
+    clip-path:none!important;translate:none!important;scale:none!important
+  }
+  .enter-set{transition-property:opacity,translate,scale,clip-path;transition-duration:.63s,.94s,1.06s,1.07s;transition-timing-function:var(--shared-ease);transition-delay:var(--wait,0ms)}
+  .enter-set.is-waiting{opacity:0;translate:0 var(--from,40px);transition-duration:0s;transition-delay:0s}
+  .enter-set.is-waiting[data-effect=media]{scale:.945;clip-path:inset(4% 5% round 28px)}
+  .enter-set[data-effect=media]:not(.is-waiting){clip-path:inset(0% 0% round 0)}
+  .enter-set.media-ready{clip-path:none!important;scale:none!important;translate:none!important}
+  .enter-set[data-effect=media]{transform-origin:50% 20%}
+  .enter-set.is-waiting[data-effect=aside]{translate:32px var(--from,12px)}
+  .enter-set.is-waiting[data-effect=label]{translate:0 var(--from,25px);clip-path:inset(0 0 92% 0)}
+  .enter-set[data-effect=label]:not(.is-waiting){clip-path:inset(-10% -5% -14% -5%)}
+  .enter-set.is-waiting[data-effect=tile]{translate:0 var(--from,42px);scale:.94}
+  .choices:has(.choice[aria-pressed=true].is-waiting) .rail{opacity:0!important;transition:none}
+  .choices:has(.choice[aria-pressed=true]:not(.is-waiting)) .rail{transition-delay:0s,0s,0s,.15s}
+  .chapters.enter-set .chapter-link{transition:translate .58s var(--shared-ease),opacity .5s,color .3s;transition-delay:calc(95ms + var(--order,0)*55ms)}
+  .chapters.enter-set.is-waiting .chapter-link{translate:0 15px;opacity:0;transition:none}
+  .is-full .enter-set,.enter-set:has(:focus-visible){opacity:1!important;clip-path:none!important;translate:none!important;scale:none!important;transition-duration:0s!important;transition-delay:0s!important}
+  .travel :is(#training,#demos){isolation:isolate;background:transparent}
+  .travel :is(#training,#demos):before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:var(--paper);clip-path:inset(0 var(--edge,0%) 0 var(--edge,0%) round var(--bend,0px) var(--bend,0px) 0 0)
+  }
+  .travel #demos{background:var(--paper)}
+  .travel #demos:before{background:var(--base)}
+  .travel #training{background:var(--base)}
+  .take.active video{animation:frame-in .98s var(--shared-ease)}
+  @keyframes frame-in{from{transform:scale(1.025)}to{transform:none}}
+  .switch-frame{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .switch-frame.fit{object-fit:contain;background:#e8eaec}
+  .chapters.swap .chapter-link{animation:slide-row .58s var(--shared-ease) calc(var(--order,0)*.055s) backwards}
+  @keyframes slide-row{from{opacity:0;translate:0 17px}to{opacity:1;translate:none}}
+  .chapter-link[aria-pressed=true] span{transition:color .35s,transform .5s var(--shared-ease);transform:translateX(4px)}
+  .chapter-link span{transition:color .35s,transform .5s var(--shared-ease)}
+  #nav-player .nav-inset{transition:box-shadow .55s,border-radius .5s,translate .7s var(--shared-ease),opacity .7s}
+  #nav-player .scene-tools>*{transition:translate .6s var(--shared-ease),opacity .45s}
+  #nav-player.is-waiting .nav-inset{translate:-16% 0;opacity:0}
+  #nav-player.is-waiting .scene-tools>*{translate:0 -25px;opacity:0}
+  #nav-player:not(.is-waiting) .scene-tools>*{transition-delay:calc(220ms + 60ms * var(--order,0))}
+}
+@media(prefers-reduced-motion:reduce){
+  .rail,.itinerary{display:none}
+}
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+ .enter-set.is-waiting[data-effect=aside]{translate:0 var(--from,18px)}
+ .travel .runway{height:clamp(130px,27svh,275px)}
+}
+@media(max-height:570px) and (orientation:landscape){
+  #system{padding-top:32px}
+  #system .intro{margin-bottom:20px}
+  #system .intro p{font-size:.96rem;line-height:1.38}
+}
+

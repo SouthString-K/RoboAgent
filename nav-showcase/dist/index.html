@@ -1,220 +1,503 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0c0e11">
-  <title lang="en">A Robotic System for Multi-Stage Coordination and Scheduling · RoboAgent</title>
-  <meta name="description" content="Unitree G1 的多阶段协同调度机器人系统。查看系统架构、实验室场景、真机行走测试和 Inspire FTP 灵巧手。">
-  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./arch.css">
-  <link rel="stylesheet" href="./evidence.css?v=preload1">
-  <link rel="stylesheet" href="./halo.css?v=preload1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f6">
+  <meta name="description" content="RoboNexus connects humanoid navigation and mobile manipulation. Explore simulation runs, illustrated interactions, and real-world demonstrations on the Unitree G1.">
+  <title>RoboNexus — Humanoid Navigation and Mobile Manipulation</title>
+  <link rel="icon" type="image/svg+xml" href="ui/mark.svg">
+  <link rel="preload" as="image" href="media/reel/poster.webp" fetchpriority="high">
+  <link rel="stylesheet" href="ui/type.css">
+  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/features.css">
+  <link rel="stylesheet" href="ui/journey.css">
+  <link rel="stylesheet" href="ui/house.css">
+  <link rel="stylesheet" href="ui/architecture.css">
+  <link rel="stylesheet" href="ui/training.css">
+  <link rel="stylesheet" href="ui/paper.css">
+  <link rel="stylesheet" href="ui/comparison.css">
+  <script defer src="ui/config.js"></script>
+  <script defer src="ui/motion.js"></script>
+  <script defer src="ui/home.js"></script>
+  <script defer src="ui/route.js"></script>
+  <script defer src="ui/core.js"></script>
+  <script defer src="ui/plans.js"></script>
+  <script defer src="ui/stances.js"></script>
+  <script defer src="ui/players.js"></script>
+  <script defer src="ui/comparison.js"></script>
+  <script defer src="ui/training.js"></script>
+  <script defer src="ui/viewer.js"></script>
+  <script defer src="ui/feeds.js"></script>
+  <script defer src="ui/g1-inset.js"></script>
+  <script defer src="ui/lab-map.js"></script>
+  <script defer src="ui/planner.js"></script>
+  <script defer src="ui/systems.js"></script>
+  <script defer src="ui/rooms.js"></script>
+  <script defer src="ui/encounter.js"></script>
+  <script defer src="ui/navigation.js"></script>
+  <script defer src="ui/journey.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="arrow-up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M14 20h6v-6M4 10V4h6"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.8 4c0-1.3 1.36-2.04 2.46-1.39l13 8.04a1.57 1.57 0 0 1 0 2.7l-13 8.04A1.61 1.61 0 0 1 5.8 20Z"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M2.5 12h19"/></symbol>
-  </svg>
-  <a class="halo-skip" href="#real-world" data-zh="跳至真机测试" data-en="Skip to the real-world test">跳至真机测试</a>
-  <nav class="halo-nav" id="nav" aria-label="主导航" data-aria-zh="主导航" data-aria-en="Primary">
-    <div class="wrap halo-nav-wrap">
-      <a class="brand" href="#top"><img src="./assets/mark.svg" alt="" width="34" height="31">RoboAgent</a>
-      <div class="halo-nav-links" id="nav-sheet">
-        <a href="#lab" data-nav-link="lab" data-zh="仿真场景" data-en="Environment">仿真场景</a>
-        <a href="#stack" data-nav-link="stack" data-zh="系统架构" data-en="Architecture">系统架构</a>
-        <a href="#real-world" data-nav-link="real-world" data-zh="真机测试" data-en="Real-world test">真机测试</a>
-        <a href="#gallery" data-nav-link="gallery" data-zh="技能实验" data-en="Experiments">技能实验</a>
-        <a href="#hardware" data-nav-link="hardware" data-zh="硬件平台" data-en="Hardware">硬件平台</a>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+  <symbol id="brandmark" viewBox="0 0 40 36" fill="#ff763e"><path d="M2 31 15.8 5H24L10.3 31a2 2 0 0 1-1.8 1H2.7a.7.7 0 0 1-.7-1Z"/><path d="M18 4h10.1c13.2 0 13.3 17.9.7 18.9L35 31a.65.65 0 0 1-.5 1h-7.2a2 2 0 0 1-1.6-.8L17.5 20l2.2-4h8.1c3.6 0 3.6-5.2.1-5.2H14.4Z"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M6.4 4.7a1 1 0 0 1 1.51-.87L21 11.12a1 1 0 0 1 0 1.76L7.91 20.17a1 1 0 0 1-1.51-.87Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M8.8 5.7v12.6m6.4-12.6v12.6" stroke-width="3.2"/></symbol>
+  <symbol id="ic-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="ic-exit" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.25" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="ic-diagram" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1.5"/><rect x="2" y="16" width="7" height="6" rx="1.5"/><rect x="15" y="16" width="7" height="6" rx="1.5"/><path d="M12 8v4M5.5 16v-4h13v4"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><path d="m2.5 5 6-2.5 7 2.5 6-2.5V19l-6 2.5-7-2.5-6 2.5ZM8.5 2.5V19m7-14v16.5"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></symbol>
+  <symbol id="ic-interact" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-31 12 12)"/><circle cx="12" cy="12" r="2.7"/><circle cx="19" cy="5.3" r="1.35" fill="currentColor"/></symbol>
+  <symbol id="ic-camera" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="14" rx="3.5"/><path d="m15.5 10 6-3v10l-6-3Z"/></symbol>
+</svg>
+<a href="#system" class="skip" data-zh="跳到系统架构">Skip to system architecture</a>
+<header id="header">
+  <div class="header-bar shell">
+    <a class="brand" href="#home" aria-label="RoboNexus"><svg aria-hidden="true"><use href="#brandmark"/></svg>RoboNexus</a>
+    <nav id="menu" aria-label="Sections">
+      <a href="#system" data-zh="系统架构">System</a>
+      <a href="#simulation" data-zh="场景">Scenes</a>
+      <a href="#navigation" data-zh="仿真结果">Results</a>
+      <a href="#training" data-zh="导航训练">Training</a>
+      <a href="#hardware" data-zh="硬件平台">Hardware</a>
+      <a href="#demos" data-zh="真机演示">Demos</a>
+    </nav>
+    <button class="lang" aria-label="切换到中文" id="translate"><svg class="ic"><use href="#ic-globe"/></svg><span>中文</span></button>
+    <button class="menu-toggle" data-label="Menu|菜单" aria-expanded="false" aria-controls="menu"><svg class="ic"><use href="#ic-menu"/></svg></button>
+  </div>
+</header>
+<main>
+<section id="home" aria-label="RoboNexus">
+  <div class="cinema" id="cinema" aria-hidden="true">
+    <div class="take active" data-clip="homecoming" style="--focus:32%;--phone-focus:50%;--tablet-focus:38%"><video muted playsinline disablepictureinpicture poster="media/reel/poster.webp" preload="auto"></video></div>
+    <div class="take"><video muted playsinline disablepictureinpicture preload="none"></video></div>
+  </div>
+  <div class="hero-content shell">
+    <div class="lockup">
+      <h1 aria-label="RoboNexus"><span class="robo">Robo</span><span class="nexus">Nexus</span></h1>
+      <p data-zh="面向动态环境的&#10;人形机器人导航与移动操作">Humanoid Navigation and Mobile Manipulation in Dynamic Environments</p>
+      <div class="hero-actions">
+        <button class="watch" id="watch"><span class="watch-img"><svg class="ic"><use href="#ic-play"/></svg></span><span data-zh="观看集锦">Watch highlights</span><time>0:57</time></button>
+        <button class="method" data-open-method><svg class="ic"><use href="#ic-diagram"/></svg><span data-zh="系统框架图">Framework</span></button>
       </div>
-      <div class="nav-tools">
-        <button class="lang" id="lang" type="button" aria-label="Switch to English" lang="en">
-          <svg class="icon" aria-hidden="true"><use href="#globe"/></svg><span>EN</span>
+    </div>
+  </div>
+  <div class="reel shell">
+    <div class="shot-label"><span id="shot-title">Carrying a plush dog</span></div>
+    <div class="reel-line">
+      <div class="frames" id="frames" role="group" aria-label="Highlights"></div>
+      <div class="reel-keys">
+        <button class="circle" id="reel-toggle" data-label="Pause|暂停"><svg class="ic"><use href="#ic-pause"/></svg></button>
+        <button class="circle" data-full="home" data-label="Full screen|全屏"><svg class="ic"><use href="#ic-full"/></svg></button>
+      </div>
+    </div>
+    <div class="reel-track"><time id="elapsed">0:00</time><input id="reel-seek" type="range" min="0" max="4" step="0.01" value="0" data-label="Seek in current clip|拖动当前镜头进度"><time id="duration">0:04</time></div>
+  </div>
+</section>
+<div class="runway" aria-hidden="true"></div>
+<section id="system" class="chapter system">
+  <div class="wrap">
+    <div class="intro appear">
+      <div><h2 data-zh="系统架构">System architecture</h2>
+        <p data-zh="规划器结合指令和空间记忆选择目标点与技能，导航和关节控制根据传感器反馈调整运动。">The planner uses instructions and spatial memory to select a waypoint and a skill. Sensor feedback guides navigation and joint control.</p>
+      </div>
+      <button class="outline" data-open-method><svg class="ic"><use href="#ic-diagram"/></svg><span data-zh="论文框架图">Paper figure</span></button>
+    </div>
+    <div id="signal-stage" class="signal-stage">
+      <div class="system-pair" id="system-board">
+        <div class="sensors">
+          <div class="request"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></svg><span data-zh="语言指令">Instruction</span></div>
+          <button class="sensor" data-stream="rgb" data-label="Enlarge RGB view|放大彩色视角" aria-pressed="false">
+            <video id="lab" muted playsinline disablepictureinpicture preload="none" data-src="media/stack/rgb.mp4" poster="media/stack/rgb.webp"></video>
+            <span data-zh="彩色相机">RGB</span><svg class="ic"><use href="#ic-full"/></svg>
+          </button>
+          <button class="sensor depth" data-stream="depth" data-label="Enlarge depth view|放大深度视角" aria-pressed="false">
+            <video id="depth" muted playsinline disablepictureinpicture preload="none" data-src="media/stack/depth.mp4" poster="media/stack/depth.webp"></video>
+            <span data-zh="深度相机">Depth</span><svg class="ic"><use href="#ic-full"/></svg>
+          </button>
+        </div>
+        <div class="signals" id="signals">
+          <div class="signal-plot" role="img" data-label="Planning, navigation and motion at the shoulder, elbow, hip, knee and ankle.|任务规划、导航轨迹与肩、肘、髋、膝、踝的同步动作。"></div>
+          <div class="joint-keys" role="group" data-label="Track a right-side joint in radians|追踪右侧关节，角度单位为弧度"></div>
+        </div>
+        <div class="plan-flow" role="group" data-label="Planning and feedback loop|规划与反馈回路"></div>
+        <button id="lab-map" data-stream="floor" aria-pressed="false" data-label="Enlarge local path|放大局部路径"><canvas aria-hidden="true"></canvas><svg class="ic"><use href="#ic-full"/></svg></button>
+        <div class="lab-slot">
+          <div id="lab-screen">
+            <div id="joint-replay" tabindex="0" role="img" data-label="G1 simulation. Drag or use arrow keys to rotate.|G1 仿真。拖动或按方向键旋转。"><img src="media/stack/g1.webp" alt=""></div>
+            <div class="lab-toast"><i></i><span id="lab-state">Unitree G1</span></div>
+          </div>
+          <button class="reset-view" id="recenter" data-label="Reset robot view|重置机器人视角"><svg class="ic"><use href="#ic-interact"/></svg></button>
+        </div>
+        <canvas id="traces" aria-hidden="true"></canvas>
+      </div>
+      <div id="lab-controls" class="wide-controls"></div>
+      <div class="note-row">
+        <p class="footnote" data-zh="系统示意 · 点击关节查看对应曲线，拖动 G1 旋转视角。">Schematic · Select a joint to follow its motion. Drag G1 to rotate.</p>
+        <div class="legend"><span data-zh="已执行">Executed</span><span class="dashed" data-zh="后续运动">Upcoming</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="simulation" class="chapter simulation">
+  <div class="wrap">
+    <div class="intro appear"><div>
+      <h2 data-zh="家居与实验室">Home &amp; lab scenes</h2>
+      <p>
+        <span data-intro="route" data-zh="G1 先走到观察位，再生成候选站位。交接时，绿色箭头指示接收人的朝向。G1 走到选中的蓝色虚影处，与它重合。">G1 reaches an observation point before generating possible stances. At handover, the green arrow shows where the recipient faces. G1 steps into the selected blue pose.</span>
+        <span hidden data-intro="comparison" data-zh="每组从同一个初始场景出发。画面在关键动作处停留，标出任务在哪一步中断，以及 RoboNexus 在这次实验中如何通过。">Each pair starts from the same scene. The clips pause at the turning point to show where one run stopped and how RoboNexus continued.</span>
+        <span hidden data-intro="real" data-zh="在卧室、餐区和办公室的实拍中，G1 分别抱起小狗玩偶、拿起杯子和水瓶。">Watch G1 pick up a plush dog, a lidded cup and a water bottle in three real rooms.</span>
+      </p>
+      <div class="room-tabs" role="group" data-label="Scene type|场景类别">
+        <button data-takes="route" aria-controls="homes" aria-pressed="true"><span data-zh="仿真">Simulation</span><small>5</small></button>
+        <button data-takes="real" aria-controls="homes" aria-pressed="false"><span data-zh="实拍">Real world</span><small>3</small></button>
+        <button data-takes="comparison" aria-controls="baseline-comparison" aria-pressed="false"><span data-zh="基线对比">Baselines</span><small>4</small></button>
+      </div>
+    </div></div>
+    <div id="homes" class="gallery appear"></div>
+    <div id="baseline-comparison" hidden>
+      <div class="case-choice" role="group" data-label="Choose a failure case|选择失败案例"></div>
+      <div id="compare-screen">
+        <div class="case-heading">
+          <div class="case-context"><span data-zh="Blender · 仿真记录重建">Blender · Simulation reconstruction</span><h3 aria-live="polite"></h3></div>
+          <button class="to-moment" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m12-6v5a1 1 0 0 1-1 1h-5"/><circle cx="12" cy="12" r="4"/></svg>
+            <span data-zh="定位失败帧">Failure frame</span>
+          </button>
+        </div>
+        <div class="case-pair">
+          <div class="case-lane baseline">
+            <div class="case-shot">
+              <video id="compare-film" playsinline muted disablepictureinpicture preload="none"></video>
+            </div>
+          </div>
+          <div class="case-lane nexus">
+            <div class="case-shot">
+              <canvas width="1152" height="864" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+        <div id="compare-controls"></div>
+        <div class="case-reasons" aria-live="polite"></div>
+      </div>
+      <p class="footnote case-source"></p>
+    </div>
+  </div>
+</section>
+<section id="navigation" class="chapter navigation">
+  <div class="wrap">
+    <div class="intro appear"><div>
+      <h2 data-zh="仿真结果">Simulation Results</h2>
+      <p data-zh="G1 抱着小熊后撤、侧移，从行人身后绕过茶几。到达观察位后，它根据接收人的朝向选择站位，再走到对方面前递出小熊。">G1 steps back and sideways to pass behind a pedestrian. From the observation point, it checks which way the recipient faces, chooses a stance and approaches for the handover.</p>
+    </div></div>
+    <div id="nav-player" class="viewer appear">
+      <div class="flight-view">
+        <video muted playsinline disablepictureinpicture id="nav-film" preload="none" poster="media/nav/detour.webp" data-src="media/nav/detour.mp4"></video>
+        <div id="scene" tabindex="0" role="img" data-label="Drag to orbit. Arrow keys rotate the view. Use plus and minus to zoom.|拖动或用方向键旋转视角，用加减键缩放。"></div>
+        <canvas id="course" aria-hidden="true"></canvas>
+      </div>
+      <div class="scene-tools">
+        <div class="seg" id="views">
+          <button data-view="angle" aria-pressed="true" data-label="Three-quarter view|斜侧视角">3/4</button>
+          <button data-view="front" data-zh="正面">Front</button>
+          <button data-view="side" data-zh="侧面">Side</button>
+          <button data-view="top" data-zh="俯视">Top</button>
+        </div>
+        <div class="seg" id="options">
+          <button id="follow" aria-pressed="true" data-zh="跟随">Follow</button>
+          <button id="plan" aria-pressed="true" data-zh="路径">Plan</button>
+          <button id="through" aria-pressed="true" data-zh="透视">See-through</button>
+        </div>
+        <button class="circle zoom" id="zoom-in" data-label="Zoom in|放大"><svg class="ic"><use href="#ic-plus"/></svg></button>
+        <button class="circle zoom" id="zoom-out" data-label="Zoom out|缩小"><svg class="ic"><use href="#ic-minus"/></svg></button>
+        <button class="circle zoom" id="panels" data-label="Toggle task and camera panels|显示或隐藏任务与相机面板" aria-pressed="true">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16m0-8h6"/></svg>
         </button>
-        <a class="btn nav-demo" href="./project-demo.html#simulation"><span data-zh="交互演示" data-en="Try a task">交互演示</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
-        <button class="nav-menu" data-nav-menu aria-controls="nav-sheet" aria-expanded="false" data-aria-zh="导航菜单" data-aria-en="Navigation menu"><i></i><i></i></button>
+      </div>
+      <div class="mission">
+        <button id="task-fold" aria-expanded="true" aria-controls="mission-log">
+          <span class="breathe"></span><strong data-zh="小熊递送">Teddy bear delivery</strong>
+          <span class="walk-compact" aria-hidden="true"></span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="mission-log">
+          <div class="log-head">
+            <strong data-zh="仿真">Simulation</strong>
+            <span class="pace"><span>G1</span><i aria-hidden="true"></i><span class="walk-value"></span></span>
+          </div>
+          <div class="speech request-text" data-zh="把小熊递给我。">Bring me the teddy bear.</div>
+          <div class="policy-reading" hidden>
+            <svg viewBox="0 0 42 42" aria-hidden="true">
+              <circle cx="21" cy="21" r="20"></circle><line x1="2" y1="21" x2="40" y2="21"/><line x1="21" y1="2" x2="21" y2="40"/>
+              <path d="M21 32V9M14 16L21 9L28 16"/>
+            </svg>
+            <div><small data-zh="相对身体的移动方向">Direction of travel</small>
+              <div><output></output></div>
+            </div>
+          </div>
+          <div class="speech" id="response"></div>
+          <ol id="checkpoints"></ol>
+        </div>
+      </div>
+      <div class="views-pair">
+        <button class="observation" data-stream="eye" aria-pressed="false" data-label="Enlarge the chest camera|放大胸部相机">
+          <video muted playsinline disablepictureinpicture id="ego" preload="none" poster="media/nav/eye.webp" data-src="media/nav/eye.mp4"></video>
+          <strong data-zh="胸部相机">Chest Camera</strong><svg class="ic"><use href="#ic-full"/></svg>
+        </button>
+        <button class="observation depth-view" data-stream="range" aria-pressed="false" data-label="Enlarge the depth camera|放大深度相机">
+          <video muted playsinline disablepictureinpicture id="range" preload="none" poster="media/nav/range.webp" data-src="media/nav/range.mp4"></video>
+          <strong data-zh="深度相机">Depth Camera</strong><svg class="ic"><use href="#ic-full"/></svg>
+          <span class="depth-key"><b data-zh="近 0.2 m">Near 0.2 m</b><i></i><b data-zh="远 4.5 m">Far 4.5 m</b></span>
+        </button>
+      </div>
+      <div class="nav-strip">
+        <div class="nav-cues" role="group" data-label="Jump to task phase|跳转至任务阶段"></div>
+        <div id="nav-controls"></div>
       </div>
     </div>
-  </nav>
-  <main>
-    <header class="section hero" id="top" aria-labelledby="hero-title">
-      <div class="hero-stage" id="hero-stage">
-        <div class="hero-frame" id="hero-frame">
-          <img class="hero-photo" id="hero-photo" src="./assets/hero/g1.webp" width="2560" height="1440" fetchpriority="high" alt="实验室中的 Unitree G1，头部和胸前装有深度相机">
-          <img class="hero-photo" data-src="./assets/hero/wide.webp" width="2048" height="1152" alt="" hidden>
-          <img class="hero-photo" data-src="./assets/hero/front.webp" width="2048" height="1152" alt="" hidden>
-          <div class="hero-scrim" aria-hidden="true"></div>
-          <div class="dock" inert>
-            <img src="./assets/sim/blender.webp" loading="lazy" alt="" width="1280" height="720">
-            <button class="round" data-film data-aria-zh="播放递水演示" data-aria-en="Play the demo"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
-          </div>
-        </div>
-        <div class="wrap hero-overlay">
-          <div class="hero-copy">
-            <p class="eyebrow" lang="en">Humanoid Robotics</p>
-            <h1 id="hero-title" lang="en">A Robotic System<br class="title-narrow"> for<br class="title-wide"> Multi-Stage<br class="title-narrow"> Coordination<br> and Scheduling</h1>
-            <p class="hero-project" data-zh="人形机器人的导航与移动操作" data-en="Humanoid navigation and mobile manipulation">人形机器人的导航与移动操作</p>
-            <div class="hero-actions">
-              <button type="button" class="btn btn-solid" data-film aria-haspopup="dialog">
-                <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
-                <span data-zh="观看演示" data-en="Watch demo">观看演示</span>
-              </button>
-              <a class="btn btn-glass" href="#lab">
-                <svg class="icon" aria-hidden="true"><use href="#box"/></svg>
-                <span data-zh="探索场景" data-en="Explore lab">探索场景</span>
-              </a>
-            </div>
-          </div>
-          <div class="hero-controls">
-            <div class="frame-note" aria-live="polite" aria-atomic="true">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4"/><circle cx="12" cy="12" r="3.5"/></svg>
-              <span>Unitree G1</span><i></i><span id="frame-label">实验室近景</span>
-            </div>
-            <a class="down" href="#lab" data-aria-zh="浏览下一节" data-aria-en="Next section"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
-            <div class="film-strip">
-              <div class="frame-index"><span id="frame-index">01</span><div class="frame-progress"><i></i></div><span>03</span></div>
-              <button class="round back" data-step="-1" data-aria-zh="上一张" data-aria-en="Previous image"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
-              <button class="round" data-step="1" data-aria-zh="下一张" data-aria-en="Next image"><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <section class="section" id="lab" aria-labelledby="lab-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">01<span></span>Environment</p>
-            <h2 id="lab-title" data-zh="走进仿真实验室" data-en="Inside the virtual lab">走进仿真实验室</h2>
-          </div>
-          <p data-zh="「把桌上的水递给医生。」G1 要先找到取水的桌子，再穿过走廊，停在对方伸手能接到水的位置。" data-en="“Bring the doctor a bottle of water.” G1 must find the desk, cross the hall and stop within the doctor’s reach.">「把桌上的水递给医生。」G1 要先找到取水的桌子，再穿过走廊，停在对方伸手能接到水的位置。</p>
-        </div>
-        <div class="lab-viewer" id="lab-viewer" role="group" data-aria-zh="Blender 实验室机位" data-aria-en="Blender lab views">
-          <div class="lab-stage" tabindex="0">
-            <div class="lab-scene">
-              <img class="lab-photo" src="./assets/lab/overview.webp" alt="实验室全场轴测图" loading="lazy" width="2560" height="1706">
-              <div class="lab-pins"></div>
-            </div>
-            <div class="lab-bar">
-              <button class="btn lab-home" hidden><svg class="icon back-icon" aria-hidden="true"><use href="#right"/></svg><span data-zh="返回总览" data-en="Overview">返回总览</span></button>
-              <span class="lab-credit">Blender Cycles</span>
-              <button class="round lab-full" data-aria-zh="全屏查看" data-aria-en="Full screen"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></button>
-            </div>
-            <div class="lab-caption" aria-live="polite" aria-atomic="true">
-              <div><span class="lab-number"></span><strong></strong></div>
-              <p></p>
-            </div>
-          </div>
-          <div class="lab-strip"></div>
-        </div>
-        <div class="lab-legend">
-          <p data-zh="依据实测场地在 Blender 中重建，家具与照明经过细化。" data-en="Rebuilt in Blender from a site survey, with detailed furniture and lighting.">依据实测场地在 Blender 中重建，家具与照明经过细化。</p>
-          <a class="link" href="./environment/index.html?project=1"><span data-zh="自由漫游 3D 场地" data-en="Explore in 3D">自由漫游 3D 场地</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="stack" aria-labelledby="stack-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">02<span></span>Architecture</p>
-            <h2 id="stack-title" data-zh="从指令到关节动作" data-en="From words to motion">从指令到关节动作</h2>
-          </div>
-          <p data-zh="上层解析指令，中层选择站位并调用导航与抓取技能，底层以 50 Hz 更新关节目标。拖动时间轴，查看三层如何配合。" data-en="The planner interprets the request. The execution layer selects a stance and calls navigation and grasping skills. The controller updates joint targets at 50 Hz.">上层解析指令，中层选择站位并调用导航与抓取技能，底层以 50 Hz 更新关节目标。拖动时间轴，查看三层如何配合。</p>
-        </div>
-        <div id="stack-content"></div>
-        <div class="lab-legend">
-          <p data-zh="调度时序为示意，步态与关节曲线来自已记录的控制数据。" data-en="Timing is illustrative. Poses and joint curves come from recorded control data.">调度时序为示意，步态与关节曲线来自已记录的控制数据。</p>
-          <a class="link" href="./project-demo.html#architecture"><span data-zh="查看系统方法" data-en="Read the method">查看系统方法</span><svg class="icon" aria-hidden="true"><use href="#arrow-up-right"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="real-world" aria-labelledby="field-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">03<span></span>Real-world test</p>
-            <h2 id="field-title" data-zh="与 G1 交错而行" data-en="Crossing paths with G1">与 G1 交错而行</h2>
-          </div>
-          <p data-zh="测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。" data-en="A pedestrian crosses G1’s path several times. Watch how the robot’s stride and heading change as the two pass each other.">测试人员多次从 G1 身前经过。观察两者接近时，G1 的步幅和行进方向如何变化。</p>
-        </div>
-        <video id="field-video" controls playsinline preload="none" width="1280" height="720"
-               aria-label="G1 与行人交错行走的真机测试" data-aria-zh="G1 与行人交错行走的真机测试" data-aria-en="Real-world test of G1 walking past a pedestrian"
-               poster="./assets/field/g1-walking.webp" src="./assets/field/g1-walking.mp4"></video>
-      </div>
-    </section>
-
-    <section class="section" id="gallery" aria-labelledby="gallery-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">04<span></span>Experiments</p>
-            <h2 id="gallery-title" data-zh="单项技能实验" data-en="Skill experiments">单项技能实验</h2>
-          </div>
-          <p data-zh="分别查看 G1 如何保持航向、避开移动障碍、识别物体并抓取水瓶。选择片段可展开实验记录。" data-en="Isolate individual skills, from holding a heading and avoiding moving obstacles to mapping the room and grasping the bottle. Open a clip to inspect the recording.">分别查看 G1 如何保持航向、避开移动障碍、识别物体并抓取水瓶。选择片段可展开实验记录。</p>
-        </div>
-        <div id="gallery-content"></div>
-      </div>
-    </section>
-
-    <section class="section light" id="perception" data-theme="light" aria-labelledby="perception-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">05<span></span>Perception</p>
-            <h2 id="perception-title" data-zh="伸手之前，先调站位" data-en="Position before reach">伸手之前，先调站位</h2>
-          </div>
-          <p data-zh="到达桌边，水瓶可能还在手臂的可达范围之外。G1 利用相机里的瓶身位置微调脚步，再伸出右手。" data-en="Reaching the desk can still leave the bottle out of reach. G1 adjusts its stance using the bottle’s position in the camera image before extending its right arm.">到达桌边，水瓶可能还在手臂的可达范围之外。G1 利用相机里的瓶身位置微调脚步，再伸出右手。</p>
-        </div>
-        <div id="perception-content"></div>
-      </div>
-    </section>
-
-    <section class="section light" id="hardware" data-theme="light" aria-labelledby="hardware-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="index" lang="en">06<span></span>Hardware</p>
-            <h2 id="hardware-title" data-zh="G1 的视角与触觉" data-en="Sight and touch on G1">G1 的视角与触觉</h2>
-          </div>
-          <p data-zh="头部和腕部相机提供不同距离的彩色图像，胸前 D455 补充深度信息。抓取时，Inspire 灵巧手通过触觉垫感知接触。" data-en="Head and wrist cameras capture color at different distances. A chest-mounted D455 measures depth. Tactile pads on the Inspire hand sense contact during the grasp.">头部和腕部相机提供不同距离的彩色图像，胸前 D455 补充深度信息。抓取时，Inspire 灵巧手通过触觉垫感知接触。</p>
-        </div>
-        <div id="hardware-content"></div>
-      </div>
-    </section>
-  </main>
-  <footer class="light">
-    <div class="wrap">
-      <a class="brand" href="#top"><img src="./assets/mark.svg" alt="" width="30" height="27">RoboAgent</a>
-      <a href="./project-demo.html#method" data-zh="方法与数据" data-en="Methods and data">方法与数据</a>
-      <a href="./project-demo.html#code" data-zh="代码节选" data-en="Code excerpts">代码节选</a>
-      <a id="present-link" href="./present/index.html" data-zh="准备离线演示" data-en="Prepare offline" hidden>准备离线演示</a>
-      <a href="https://apple-aiml-research.github.io/ml-halo/" rel="noreferrer" data-zh="设计参考 · HALO" data-en="Design reference · HALO">设计参考 · HALO</a>
-      <a class="link" href="#top"><span data-zh="回到顶部" data-en="Back to top">回到顶部</span><svg class="icon" aria-hidden="true"><use href="#right"/></svg></a>
+    <div class="note-row navigation-caption">
+      <p class="footnote" data-zh="避让段回放导航策略在 MuJoCo 中的实际运动。站位选择与交接为动作示意，彩色和深度画面由同一胸部视角同步渲染。">The avoidance sequence replays a MuJoCo policy run. Stance selection and handover are illustrated. Both insets share the same chest-mounted viewpoint.</p>
+      <div class="legend"><span data-zh="G1 轨迹">G1 path</span><span class="dashed" data-zh="无行人对照">Without walker</span><span class="person" data-zh="行人">Pedestrian</span></div>
     </div>
-  </footer>
-  <dialog id="film" aria-labelledby="film-title">
-    <div>
-      <h2 id="film-title" data-zh="G1 递水任务" data-en="G1 delivers a bottle">G1 递水任务</h2>
-      <span>MuJoCo × Blender</span>
-      <button class="round" data-aria-zh="关闭影片" data-aria-en="Close movie" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="training-notes pass-note">
+      <details id="encounter">
+        <summary data-zh="有行人经过时，G1 怎样改道？">How does G1 change course when someone crosses?</summary>
+        <div class="pass-grid">
+          <div class="pass-map">
+            <img src="media/sim/detour-map.webp" alt="" loading="lazy" width="960" height="540">
+            <canvas width="1120" height="630" role="img" data-label="Routes with and without the pedestrian|有行人和无行人时的路线对照"></canvas>
+          </div>
+          <div class="pass-data">
+            <div class="trace-key">
+              <span><span data-zh="前后">Travel</span> <output></output></span>
+              <span><span data-zh="左右">Side step</span> <output></output></span>
+            </div>
+            <div class="trace-chart">
+              <canvas width="1344" height="354" role="img" data-label="Relative direction of motion in the replay|回放中的前后与横向移动趋势"></canvas>
+              <input type="range" min="0" max="1" step="1" value="0" data-label="Find this movement in the film|定位到影片中的这段动作">
+            </div>
+            <div class="pass-pick" role="group" data-label="Inspect one moment in the encounter|定位避让动作">
+              <button data-at="3.5"><time>3.5 s</time><span data-zh="后撤">Back up</span></button>
+              <button data-at="3.9"><time>3.9 s</time><span data-zh="侧移">Sidestep</span></button>
+              <button data-at="5.2"><time>5.2 s</time><span data-zh="绕到身后">Pass behind</span></button>
+            </div>
+          </div>
+          <p data-zh="同一策略从相同起点前往同一目标。灰色虚线是没有行人的路线。行人横穿时，G1 沿绿色路线后撤、侧移，再绕到行人身后。">The same policy navigates between the same start and goal in both runs. The dashed line shows the route with no pedestrian. With someone crossing, G1 backs up, moves sideways and passes behind them along the green path.</p>
+          <p data-zh="两条曲线根据回放中 G1 的移动绘制。绿线降到中线以下时，G1 正在后撤；紫线降到中线以下时，它向右侧移。拖动曲线或点选动作，影片会停在对应画面。">The curves follow G1’s movement in the replay. Below the centre line, green means backing up and purple means stepping right. Drag across the chart or select a move to pause the film there.</p>
+        </div>
+      </details>
     </div>
-    <video preload="none" playsinline controls poster="./assets/sim/blender.webp" src="./assets/sim/blender.mp4"></video>
-  </dialog>
-  <script defer src="./offline.js"></script>
-  <script src="./halo.js?v=preload1" defer></script>
-  <script src="./lab.js" defer></script>
-  <script src="./assets/evidence/stride-trace.js" defer></script>
-  <script src="./arch.js" defer></script>
-  <script src="./assets/evidence/training-trace.js" defer></script>
-  <script src="./evidence.js" defer></script>
+  </div>
+</section>
+<section id="training" class="chapter training light" aria-labelledby="training-title">
+  <div class="wrap">
+    <div class="intro learn-intro">
+      <div>
+        <h2 id="training-title" data-zh="动态导航是怎样训练的">How G1 learns to navigate</h2>
+        <p data-zh="有人迎面走来，G1 该怎么让路？它在仿真里反复试走，从每次相遇的结果中学习，既给行人留出空间，也继续走向目标。">When a person approaches, how should G1 make room? Through repeated encounters in simulation, it learns to give people space and still reach its goal.</p>
+      </div>
+      <button id="learn-toggle" class="circle" data-label="Pause|暂停"></button>
+    </div>
+    <div id="learning">
+      <div class="learn-flow">
+        <article class="learn-stage" id="learn-scenes">
+          <h3><b>A</b><span data-zh="生成训练场景">Build a scene</span><i></i></h3>
+          <div class="learn-card">
+            <div class="learn-frame learn-film" id="teaching-screen">
+              <video id="learn-film" playsinline muted disablepictureinpicture preload="none" data-label="G1 navigating a simulated training layout|G1 在训练场景中的仿真回放"></video>
+              <span class="learn-count"></span>
+              <button class="learn-hit" data-label="Play or pause|播放或暂停"></button>
+              <p class="encounter-situation"></p>
+              <div class="encounter-views" role="group" data-label="Replay an encounter|切换避让示例">
+                <button data-replay="sidestep" data-zh="侧移">Sidestep</button>
+                <button data-replay="turn" data-zh="转身">Turn</button>
+                <button data-replay="wait" data-zh="等待">Wait</button>
+              </div>
+              <div class="encounter-caption">
+                <div class="trails-key"><span>G1</span><span data-zh="行人">Pedestrian</span></div>
+                <p></p>
+                <div class="encounter-play">
+                  <button class="replay-control"></button>
+                  <input class="replay-seek" type="range" min="0" max="119" value="0" step="1" data-label="Simulation timeline|仿真回放进度">
+                </div>
+              </div>
+              <button class="enlarge-learning" data-full="teaching-screen" data-label="Enlarge simulation|放大仿真画面"><svg class="ic"><use href="#ic-full"/></svg></button>
+            </div>
+            <div class="learn-choices">
+              <div class="learn-switch" data-mode="example" role="group" data-label="Replay an encounter|选择避让示例">
+                <button data-example="sidestep" data-zh="侧移">Sidestep</button>
+                <button data-example="turn" data-zh="转身">Turn</button>
+                <button data-example="wait" data-zh="等待">Wait</button>
+              </div>
+              <div class="learn-switch" data-mode="scene" role="group" data-label="Layout|选择布局">
+                <button data-zh="开阔空间">Open floor</button><button data-zh="受限空间">Tight spaces</button>
+              </div>
+            </div>
+            <div class="learn-level" role="group" data-label="Curriculum level|选择训练难度">
+              <span data-zh="难度">Level</span>
+              <button>0</button><button>1</button><button>2</button><button>3</button><button>4</button>
+            </div>
+            <p class="learn-copy" id="learn-scene-copy"></p>
+          </div>
+        </article>
+        <article class="learn-stage" id="learn-senses">
+          <h3><b>B</b><span data-zh="策略看到什么">What G1 senses</span><i></i></h3>
+          <div class="learn-card">
+            <div class="learn-frame">
+              <canvas id="sense-plot" width="864" height="486" role="img"></canvas>
+              <img class="learn-model" id="body-model" src="media/learn/marker.webp" alt="" hidden>
+              <img class="learn-model" id="goal-model" src="media/learn/pod.webp" alt="" hidden>
+            </div>
+            <div class="learn-switch" role="group" data-mode="sense" data-label="Policy inputs|选择策略输入">
+              <button data-zh="激光雷达">LiDAR</button><button data-zh="本体感知">Body</button><button data-zh="目标">Goal</button>
+            </div>
+            <div class="learn-stat" id="learn-sense-stat"></div>
+            <p class="learn-copy" id="learn-sense-copy"></p>
+          </div>
+        </article>
+        <article class="learn-stage" id="learn-feedback">
+          <h3><b>C</b><span data-zh="哪种走法更合适？">Which move works?</span><i></i></h3>
+          <div class="learn-card">
+            <div class="learn-frame teach-model">
+              <canvas id="teach-plot" width="864" height="486" role="img" data-label="Illustrated paths for G1 and the pedestrian|G1 与行人的避让路线示意"></canvas>
+            </div>
+            <div class="learn-switch" role="group" data-mode="teach" data-label="Compare actions|对比不同走法">
+              <button data-zh="直行">Go straight</button>
+              <button data-zh="让行">Yield</button>
+              <button data-zh="继续走">Resume</button>
+            </div>
+            <div class="learn-stat" id="learn-teach-stat"></div>
+            <p class="learn-copy" id="learn-teach-copy"></p>
+          </div>
+        </article>
+      </div>
+      <div class="learn-transport">
+        <button id="step-control" class="circle" data-label="Play or pause|播放或暂停"></button>
+        <time id="learn-time">0.0 s</time>
+        <input type="range" min="0" max="119" step="1" value="0" id="learn-slider" data-label="Simulation time|仿真时间">
+        <time>6.0 s</time>
+        <div class="step-buttons">
+          <button id="prev-command" data-label="Previous moment|上一个时刻"><svg class="ic" viewBox="0 0 24 24"><path d="M7 5v14m12-14-9 7 9 7Z"/></svg></button>
+          <button id="next-command" data-label="Next moment|下一个时刻"><svg class="ic" viewBox="0 0 24 24"><path d="M17 5v14M5 5l9 7-9 7Z"/></svg></button>
+        </div>
+      </div>
+      <article class="learn-stage" id="learn-policy">
+        <h3><b>D</b><span data-zh="从仿真试走到自主避让">Learning from feedback</span><i></i></h3>
+        <div class="learn-deploy">
+          <div class="practice-flow" role="group" data-label="Explore the training process|查看训练流程">
+            <button class="practice-stage" data-practice="trial" aria-pressed="true">
+              <span class="practice-art snapshots" aria-hidden="true"><img src="media/learn/00.webp" alt=""><img src="media/learn/11.webp" alt=""><img id="practice-scene" src="media/learn/04.webp" alt=""></span>
+              <span class="practice-caption" data-zh="换个场景试走">Try an encounter</span>
+            </button>
+            <i class="practice-wire" aria-hidden="true"></i>
+            <button class="practice-stage" data-practice="feedback" aria-pressed="false">
+              <span class="practice-art practice-choices" aria-hidden="true">
+                <span><svg viewBox="0 0 80 25"><path d="M4 13H68M50 3V23"/><path d="m66 6 12 12m-12 0L78 6"/></svg><span data-zh="挡住去路">Cut in</span></span>
+                <span><svg viewBox="0 0 80 25"><path d="M4 6C26 6 22 21 44 21S53 6 65 6M42 3V14"/><path d="m65 12 5 5 9-12"/></svg><span data-zh="留出空间">Make room</span></span>
+              </span>
+              <span class="practice-caption" data-zh="比较结果">Compare outcomes</span>
+            </button>
+            <i class="practice-wire" aria-hidden="true"></i>
+            <button class="practice-stage" data-practice="improve" aria-pressed="false">
+              <span class="practice-art practice-net" aria-hidden="true">
+                <svg viewBox="0 0 162 92" fill="none">
+                  <defs><linearGradient id="lesson-glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a3c9b6"/><stop offset="1" stop-color="#36644e"/></linearGradient></defs>
+                  <g stroke="#97b2a4" stroke-width="1.2"><path d="M8 46H150M8 46 54 22H109L150 46 109 70H54Z" stroke-dasharray="3 4"/></g>
+                  <g fill="url(#lesson-glass)" stroke="white" stroke-width="1.5">
+                    <path d="M37 33 57 18V59L37 74Z"/><path d="M55 28 77 12V65L55 81Z"/><path d="M73 24 95 8V68L73 84Z"/><path d="M91 28 113 12V65L91 81Z"/><path d="M109 33 129 18V59L109 74Z"/>
+                  </g><circle cx="8" cy="46" r="4" fill="#8ba99d"/><circle cx="151" cy="46" r="4" fill="#345e49"/>
+                </svg>
+              </span>
+              <span class="practice-caption" data-zh="改进导航策略">Refine the policy</span>
+            </button>
+            <i class="practice-wire" aria-hidden="true"></i>
+            <button class="practice-stage" data-practice="apply" aria-pressed="false">
+              <span class="practice-art practice-lab" aria-hidden="true">
+                <img src="media/learn/approach.webp" alt=""><img src="media/learn/turn.webp" alt=""><img src="media/learn/pass.webp" alt="">
+              </span>
+              <span class="practice-caption" data-zh="真机自主避让">Yield on the robot</span>
+            </button>
+          </div>
+          <div class="practice-return" aria-hidden="true"><span data-zh="反复练习">Repeat in simulation</span></div>
+          <div class="practice-info">
+            <strong id="practice-lead"></strong><p id="practice-detail"></p>
+            <button id="practice-auto" hidden data-zh="自动演示">Auto play</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <p class="footnote learn-provenance" data-zh="A 是仿真中的策略回放。B、C 简化展示感知和让行过程，D 展示训练思路和实验室实拍。">A shows a policy replay in simulation. B and C illustrate perception and yielding. D connects training to real lab footage.</p>
+    <div class="training-notes">
+      <details id="training-method">
+        <summary><span data-zh="G1 怎么学会给人让路？">How does G1 learn when to yield?</span></summary>
+        <div class="method-grid">
+          <div><h4 data-zh="换场景，换走法">Vary the encounter</h4>
+            <p data-zh="有的行人会从身旁走过，有的会迎面走来、突然站定。改变过道宽度和行人路线，G1 就能在不同情形下练习。">Some people walk past. Others approach and stop. Varying the room and the paths gives G1 different situations to practise in.</p>
+          </div>
+          <div><h4 data-zh="观察一次让行的后果">Learn from the outcome</h4>
+            <p data-zh="仿真里可以同时看到行人和 G1 的路线。抢在人前面穿过会让双方靠得太近。选择合适的时机让开，再走向目标，能得到更好的反馈。">In simulation the trainer can see both paths. Cutting in front brings G1 too close. Giving way and continuing toward the goal earns better feedback.</p>
+          </div>
+          <div><h4 data-zh="把经验用在新场景里">Apply it to a new scene</h4>
+            <p data-zh="真机看不到行人接下来的路线。它依靠连续的雷达观测、自身运动和目标方向，在行人改变走法时重新调整脚步。">The deployed robot has no access to future pedestrian paths. It adjusts its steps as people move, using recent LiDAR observations, its own motion and the direction of its goal.</p>
+          </div>
+        </div>
+      </details>
+      <details id="history-study">
+        <summary><span data-zh="为什么要连续观察？">Why look at successive observations?</span></summary>
+        <p data-zh="一张画面能看见有人在前面。连着看几帧，才能分清对方正在靠近、横穿，还是已经走远。下面的实拍里，G1 先转身让路，等行人经过再从身后通过。">One view tells G1 that someone is ahead. Successive views reveal whether they are approaching, crossing or moving away. Here G1 turns to yield, then passes behind the pedestrian.</p>
+        <div class="field-strip">
+          <figure><img src="media/learn/approach.webp" loading="lazy" alt=""><figcaption data-zh="实验室实拍 · 行人接近">Lab footage · approach</figcaption></figure>
+          <figure><img src="media/learn/turn.webp" loading="lazy" alt=""><figcaption data-zh="转向让行">Turn to yield</figcaption></figure>
+          <figure><img src="media/learn/pass.webp" loading="lazy" alt=""><figcaption data-zh="错身通过">Pass behind</figcaption></figure>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<section id="hardware" class="chapter hardware light">
+  <div class="wrap">
+    <div class="intro appear"><div><h2 data-zh="硬件平台">Hardware</h2>
+    <p data-zh="宇树 G1 EDU 配备 29 个本体自由度和两只灵巧手。胸前相机观察近处目标，头部相机在双臂抬起后提供另一视角。">The Unitree G1 EDU has 29 body degrees of freedom and two dexterous hands. A chest camera sees nearby objects, while a head camera keeps watch as the arms rise.</p></div></div>
+    <div class="hardware-grid appear">
+      <div class="hardware-stage">
+        <div id="platform" role="group" tabindex="0" data-label="Interactive Unitree G1. Use the arrow keys to rotate.|可交互的宇树 G1。使用方向键旋转。"><img src="media/hardware/platform-cutout.webp" loading="lazy" alt="Unitree G1 EDU"></div>
+        <button class="reset" id="turntable"><svg class="ic"><use href="#ic-interact"/></svg><span data-zh="整机视图">Full robot</span></button>
+        <span class="orbit-hint" data-zh="拖动旋转">Drag to rotate</span>
+      </div>
+      <div id="components" class="components"></div>
+    </div>
+    <div class="computing">
+      <div><h3 data-zh="机载计算">Onboard compute</h3><strong>Jetson Orin NX</strong><p data-zh="导航与步态控制">Navigation and gait control</p></div>
+      <div class="link-beam"><span>Wi-Fi</span></div>
+      <div><h3 data-zh="外部计算">External compute</h3><strong>RTX 5090 Laptop GPU</strong><p data-zh="视觉处理 · 24 GB 显存">Visual processing · 24 GB VRAM</p></div>
+    </div>
+  </div>
+</section>
+<section id="demos" class="chapter demos">
+  <div class="wrap">
+    <div class="intro appear"><div><h2 data-zh="真机演示">Real-world demos</h2>
+      <p data-zh="一次双臂抱取玩偶，一次单手抓取水瓶。通过章节查看机器人如何选站位、修正误差，最后将物品交到人手中。">Two deliveries on the same robot. See how G1 adjusts its stance, carries a plush toy with both arms and offers a bottle with one hand.</p>
+    </div></div>
+    <div id="runs" class="gallery appear"></div>
+  </div>
+</section>
+</main>
+<footer><div class="shell"><a class="brand" href="#home"><svg aria-hidden="true"><use href="#brandmark"/></svg>RoboNexus</a><a href="#home" data-zh="返回顶部">Back to top</a></div></footer>
+<dialog id="film-modal" class="movie-dialog">
+  <div class="dialog-head"><div class="seg" id="movie-options"></div><button class="circle" data-dismiss data-label="Close|关闭"><svg class="ic"><use href="#ic-close"/></svg></button></div>
+  <video id="trailer" playsinline muted preload="none" poster="media/reel/poster.webp"></video>
+  <div id="movie-controls"></div>
+</dialog>
+<dialog id="method-modal" class="method-dialog">
+  <div class="dialog-head"><strong data-zh="RoboNexus 系统框架">RoboNexus framework</strong><div class="figure-tools"><button class="circle" data-scale="-1" data-label="Zoom out|缩小"><svg class="ic"><use href="#ic-minus"/></svg></button><button class="circle" data-scale="1" data-label="Zoom in|放大"><svg class="ic"><use href="#ic-plus"/></svg></button><button class="circle" data-dismiss data-label="Close|关闭"><svg class="ic"><use href="#ic-close"/></svg></button></div></div>
+  <div class="paper"><img loading="lazy" src="media/method/diagram.webp" alt="System architecture from language instruction to robot navigation, perception and manipulation with execution feedback."></div>
+</dialog>
+<noscript>Enable JavaScript for synchronized playback, chapter selection and 3D views. <a href="media/demo/dog.mp4">Watch the robot demonstration</a>.</noscript>
 </body>
 </html>
