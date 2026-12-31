@@ -229,18 +229,25 @@
     groups.forEach(g=>root.add(g));
     const alloy=(color,specular,shininess)=>new THREE.MeshPhongMaterial({color:new THREE.Color(color).convertSRGBToLinear(),specular:new THREE.Color(specular).convertSRGBToLinear(),shininess,side:THREE.DoubleSide});
     const black=alloy(0x1b1b1b,0x34373b,35),silver=alloy(light?0x94999e:0xb0b4ba,0x81898b,31),lens=alloy(0x1a2226,0x8aa6a4,38);
-    function finishTexture(base,edge){
+    function finishTexture(base,edge,dark){
       const c=document.createElement('canvas');c.width=c.height=192;
       const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,c.width,c.height);
-      g.globalAlpha=.23;g.strokeStyle=edge;g.lineWidth=2;
-      for(let i=-192;i<384;i+=12){g.beginPath();g.moveTo(i,0);g.lineTo(i+192,192);g.stroke()}
-      g.globalAlpha=.16;g.lineWidth=1;
-      for(let y=4;y<192;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(192,y);g.stroke()}
+      // The real Inspire FTP hand is a satin silver shell with dark rubber
+      // joints. Keep the grain subtle so the hand reads as machined hardware.
+      g.globalAlpha=.15;g.strokeStyle=edge;g.lineWidth=1;
+      for(let y=2;y<192;y+=5){g.beginPath();g.moveTo(0,y);g.lineTo(192,y+1);g.stroke()}
+      g.globalAlpha=.08;g.lineWidth=2;
+      for(let i=-192;i<384;i+=28){g.beginPath();g.moveTo(i,0);g.lineTo(i+192,192);g.stroke()}
+      g.globalAlpha=.14;g.fillStyle=dark;
+      for(let i=0;i<150;i++){
+        const x=(i*47)%192,y=(i*83)%192,r=i%5===0?1.1:.45;
+        g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+      }
       const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
       tex.repeat.set(3.5,3.5);tex.anisotropy=2;return tex;
     }
-    const inspire=alloy(0xd0d1cf,0x626462,26);inspire.map=finishTexture('#b9bbb9','#4b4e4c');inspire.bumpMap=inspire.map;inspire.bumpScale=.018;inspire.needsUpdate=true;
-    const tactile=alloy(0x3e4140,0x2a2c2b,24);tactile.map=finishTexture('#3f4241','#1e2120');tactile.bumpMap=tactile.map;tactile.bumpScale=.012;tactile.needsUpdate=true;
+    const inspire=alloy(0xd7d9d7,0x737674,30);inspire.map=finishTexture('#d7d9d7','#6b706d','#4c514e');inspire.bumpMap=inspire.map;inspire.bumpScale=.006;inspire.needsUpdate=true;
+    const tactile=alloy(0x292b2a,0x242625,22);tactile.map=finishTexture('#292b2a','#666a67','#111312');tactile.bumpMap=tactile.map;tactile.bumpScale=.008;tactile.needsUpdate=true;
     const materials={
       g1_titanium:silver,ftp_shell:inspire,g1_carbon:black,mid360:alloy(0x282d2f,0x797f84,50),
       d435_lens:lens,d455_optics:lens,d455_housing:alloy(0x3e3c3a,0x6a625e,28),fastener_steel:silver,d455_bracket:silver,
